@@ -1,0 +1,921 @@
+<meta charset="utf-8">
+<title>Ninja Horizon Wiki</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky scroll-banner header, left section rail (chips on phone), one content column of cards + data tables. */
+:root{
+  --bg:#f3f6fb; --panel:#ffffff; --ink:#1b2236; --mute:#5d6782; --line:#d9e0ee;
+  --red:#c8322b; --gold:#e7a823; --sky:#2b7fd6; --chip:#e8eef8; --unrel:#8a5bd6;
+  --good:#1e8a4c;
+  --display:"Lilita One","Arial Black",system-ui,sans-serif;
+  --body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1422; --panel:#171e31; --ink:#e7ecf7; --mute:#9aa5c2; --line:#2a3450;
+  --red:#ff6a5e; --gold:#f2bd47; --sky:#6db3ff; --chip:#222b44; --unrel:#b691ff; --good:#4fd18a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1422; --panel:#171e31; --ink:#e7ecf7; --mute:#9aa5c2; --line:#2a3450;
+  --red:#ff6a5e; --gold:#f2bd47; --sky:#6db3ff; --chip:#222b44; --unrel:#b691ff; --good:#4fd18a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--red)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--red);color:#fff;
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-bottom:4px solid var(--gold)}
+header h1{font:28px/1 var(--display);margin:0;letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+header .ver{font:12px var(--mono);opacity:.85}
+header input{flex:1 1 220px;min-width:0;max-width:440px;margin-left:auto;padding:9px 12px;border-radius:8px;border:2px solid rgba(255,255,255,.4);
+  background:rgba(0,0,0,.18);color:#fff;font:inherit}
+header input::placeholder{color:rgba(255,255,255,.75)}
+header label{font-size:13px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;padding-block:18px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto}
+nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 70px);align-self:start;max-height:calc(100vh - 90px);overflow:auto;display:flex;flex-direction:column;gap:2px}
+nav .grp{font:12px var(--body);font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:12px 8px 4px}
+nav a{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:7px;color:var(--ink);text-decoration:none;font-weight:600}
+nav a span{font:12px var(--mono);color:var(--mute)}
+nav a:hover{background:var(--chip)} nav a.on{background:var(--ink);color:var(--bg)} nav a.on span{color:var(--bg)}
+main{min-width:0}
+h2{font:34px/1.1 var(--display);margin:0 0 6px;text-wrap:balance}
+h3{font:21px/1.2 var(--display);margin:0;text-wrap:balance}
+.lead{color:var(--mute);max-width:75ch;margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.bar input,.bar select{padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font:inherit}
+.bar input{flex:1 1 220px;min-width:0}
+.count{font:13px var(--mono);color:var(--mute)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;background:var(--chip);text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;cursor:pointer;white-space:nowrap;user-select:none}
+th.sorted::after{content:" ▾"} th.sorted.asc::after{content:" ▴"}
+td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:top}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+td.wide{min-width:280px;max-width:520px}
+td.name{font-weight:800;min-width:150px}
+.more{margin:10px auto;display:block;padding:8px 18px;border-radius:8px;border:2px solid var(--ink);background:none;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.pill{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--chip);color:var(--mute);margin:1px 3px 1px 0;white-space:nowrap}
+.pill.emb{background:var(--gold);color:#3a2600} .pill.un{background:var(--unrel);color:#fff} .pill.red{background:var(--red);color:#fff}
+.pill.r5{background:#7a43c9;color:#fff} .pill.r6{background:var(--gold);color:#3a2600} .pill.r7{background:var(--red);color:#fff} .pill.r3{background:var(--sky);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.card p{margin:6px 0;color:var(--mute)}
+details{border-top:1px solid var(--line);padding:8px 0} details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:800;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;list-style:none}
+summary::before{content:"▸";color:var(--red);transition:transform .15s} details[open]>summary::before{transform:rotate(90deg)}
+summary small{font-weight:600;color:var(--mute)}
+.skl{margin:6px 0 0 18px}
+.skl table{font-size:13px} .skl td{padding:5px 8px}
+.meta{font-size:13px;color:var(--mute);margin:4px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.modes h3{color:var(--red)}
+.stat{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 18px}
+.stat div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.stat b{font:22px var(--display);display:block}
+.stat span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+a{color:var(--sky)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ic{display:inline-block;flex:none;vertical-align:middle;background-repeat:no-repeat;border-radius:6px;margin-right:8px;background-color:var(--chip)}
+td.name .nm{display:flex;align-items:center;gap:0}
+.hit{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 8px}
+.hit a{font-weight:800;text-decoration:none}
+@media (max-width:820px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  nav{position:static;max-height:none;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:6px}
+  nav .grp{display:none} nav a{white-space:nowrap;background:var(--chip)}
+  header h1{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.hit{cursor:pointer}.flash{outline:3px solid #ffb84d;outline-offset:2px;transition:outline .3s}
+.bmwrap{display:grid;grid-template-columns:minmax(320px,0.9fr) minmax(420px,1.5fr);gap:14px;align-items:start}
+@media(max-width:1100px){.bmwrap{grid-template-columns:1fr}}
+.bmleft .card,.bmright .card{margin-bottom:12px}
+.bmf{display:flex;align-items:center;gap:8px;margin:6px 0}.bmf span{min-width:86px;font-weight:700;font-size:13px}
+.bmf input,.bmf select{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
+.bmels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 10px}.bmels .bmf span{min-width:70px}
+.bmrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.bmchk{display:flex;align-items:center;gap:6px;font-size:13px;margin:3px 0}
+.bmsel{display:flex;gap:10px;align-items:flex-start;margin:2px 0 10px 94px;font-size:13px}
+.bmwarn{color:var(--red);font-weight:700}.bmbtn{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.bmbr{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0}.bmbr summary{cursor:pointer}
+.bmtier{border-top:1px dashed var(--line);padding:6px 0;margin-top:6px}.bmnode{display:block;font-size:13px;margin:3px 0}.bmnode input{width:52px;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.bmfork label{display:block;font-size:13px;margin:2px 0}.bmsen details{margin:4px 0}.bmsen summary{cursor:pointer;font-weight:700}
+.bmsticky{position:sticky;top:70px;z-index:2}@media(max-width:1100px){.bmsticky{position:static}}
+.bmstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.bmstat{background:var(--chip);border-radius:10px;padding:8px 10px}.bmstat small{display:block;color:var(--mute);font-size:12px}.bmstat b{font-family:var(--display);font-size:22px;font-weight:400}
+.bmtab{font-size:12px}.bmtab td,.bmtab th{white-space:nowrap;padding:5px 6px}.bmtab td.name{white-space:normal;min-width:150px}.bmgrp td{background:var(--chip);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.bmother{margin:0;padding-left:18px;font-size:13px}.bmother li{margin:3px 0}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:44px;height:44px;border-radius:10px;object-fit:cover;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.brand img:not([src^="data:"]){display:none}
+header .by{font:700 12px var(--body);letter-spacing:.06em;text-transform:uppercase;opacity:.92;margin-top:3px}
+.madeby{margin:18px 10px 6px;font-size:12px;color:var(--mute);text-align:center}
+</style>
+
+<header>
+  <div class="brand"><img id="logo" alt="Zabuza Momochi logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij4KICA8IS0tIE9yaWdpbmFsIGVtYmxlbTogYmFuZGFnZS1tYXNrZWQgc3dvcmRzbWFuIGluIHRoZSBtaXN0IChub3QgdGFrZW4gZnJvbSBhbnkgYW5pbWUgYXJ0d29yaykgLS0+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Im1pc3QiIGN4PSI1MCUiIGN5PSI0MCUiIHI9IjcwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzVmN2Y5OSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzFjMmEzOCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmxhZGUiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZTllZWYzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOGQ5YWE2Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI0IiBmaWxsPSJ1cmwoI21pc3QpIi8+CiAgPCEtLSBtaXN0IHN3aXJscyAtLT4KICA8cGF0aCBkPSJNOCA5NmMxOC04IDM0IDYgNTItMnMzNC0xMCA2MCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiM5ZmI3YzkiIHN0cm9rZS1vcGFjaXR5PSIuMzUiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTQgMTEyYzIyLTYgNDAgNCA2MC0yczMyLTggNjAgMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOWZiN2M5IiBzdHJva2Utb3BhY2l0eT0iLjIyIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDwhLS0gZ3JlYXQgY2xlYXZlciBiZWhpbmQgdGhlIGhlYWQgLS0+CiAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoLTMyIDY0IDY0KSI+CiAgICA8cmVjdCB4PSI1OCIgeT0iLTYiIHdpZHRoPSI2IiBoZWlnaHQ9IjQwIiByeD0iMiIgZmlsbD0iIzRhM2IyZSIvPgogICAgPHBhdGggZD0iTTUyIDMwaDM0djY2YzAgNi00IDEwLTEwIDEwSDUyeiIgZmlsbD0idXJsKCNibGFkZSkiIHN0cm9rZT0iIzViNjY3MiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8Y2lyY2xlIGN4PSI3NCIgY3k9IjQ0IiByPSI2IiBmaWxsPSIjMWMyYTM4IiBzdHJva2U9IiM1YjY2NzIiIHN0cm9rZS13aWR0aD0iMiIvPgogICAgPHBhdGggZD0iTTg0IDcwYy02IDItNiA4IDAgMTAiIGZpbGw9IiMxYzJhMzgiLz4KICA8L2c+CiAgPCEtLSBoZWFkIC0tPgogIDxwYXRoIGQ9Ik00MCA1OGMwLTE4IDExLTMwIDI0LTMwczI0IDEyIDI0IDMwdjE2YzAgMTYtMTEgMjgtMjQgMjhTNDAgOTAgNDAgNzR6IiBmaWxsPSIjZTdjN2E2Ii8+CiAgPCEtLSBzaG9ydCBzcGlreSBoYWlyIC0tPgogIDxwYXRoIGQ9Ik0zOCA1Mmw0LTE0IDYgNiA0LTEyIDYgOCA2LTEwIDYgMTAgNi04IDQgMTIgNi02IDQgMTRjLTgtNi0xOC04LTI2LThzLTE4IDItMjYgOHoiIGZpbGw9IiMxZDFkMjQiLz4KICA8IS0tIGhlYWRiYW5kLCB3b3JuIHRpbHRlZCAtLT4KICA8cGF0aCBkPSJNMzcgNTBsNTQtNiAxIDEyLTU0IDZ6IiBmaWxsPSIjMmMzYTRhIi8+CiAgPHBhdGggZD0iTTU0IDQ3bDIyLTMgMSAxMS0yMiAzeiIgZmlsbD0iI2M5ZDNkYyIgc3Ryb2tlPSIjN2Q4YTk2IiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDxwYXRoIGQ9Ik01OCA1MmwxNC0yTTYwIDQ5bDMgNk02NiA0OGwzIDYiIHN0cm9rZT0iIzU1NjI2ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8IS0tIGV5ZXM6IG5hcnJvdyBhbmQgc2hhcnAsIG5vIGV5ZWJyb3dzIC0tPgogIDxwYXRoIGQ9Ik00NyA2OGwxMiAxLTExIDR6IiBmaWxsPSIjMWQxZDI0Ii8+CiAgPHBhdGggZD0iTTgxIDY4bC0xMiAxIDExIDR6IiBmaWxsPSIjMWQxZDI0Ii8+CiAgPCEtLSBiYW5kYWdlIG1hc2sgb3ZlciB0aGUgbG93ZXIgZmFjZSAtLT4KICA8cGF0aCBkPSJNNDAgNzZjOC0zIDQwLTMgNDggMHY0YzAgMTQtMTEgMjItMjQgMjJTNDAgOTQgNDAgODB6IiBmaWxsPSIjZjRmMWVhIi8+CiAgPHBhdGggZD0iTTQxIDgxYzEwLTMgMzYtMyA0NiAwTTQyIDg4YzEwLTMgMzQtMyA0NCAwTTQ2IDk1YzgtMiAyOC0yIDM2IDAiIHN0cm9rZT0iI2M5YzJiNCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+CiAgPCEtLSBiYW5kYWdlIHRhaWxzIC0tPgogIDxwYXRoIGQ9Ik04OCA4MGwxNCA2LTMgNC0xMi01ek04OSA4NmwxMiAxMC00IDMtMTAtOXoiIGZpbGw9IiNmNGYxZWEiLz4KPC9zdmc+Cg==" onerror="this.remove()"><div><h1>Ninja Horizon Wiki</h1><div class="by">Made By Zabuza Momochi</div></div></div><span class="ver" id="ver"></span>
+  <input id="q" type="search" placeholder="Search everything (jutsu, gear, pets, missions…)" aria-label="Search the whole wiki">
+  <label><input type="checkbox" id="unrel" checked> Show all content</label>
+</header>
+<div class="wrap"><nav id="nav"></nav><main id="main"><p>Loading game data…</p><div class="card" style="margin-top:12px"><h3>Stuck on "Loading"?</h3><p>Then the app you opened this in is blocking the wiki's program. <b>Discord, iPhone Files and phone previews do this</b> (even when they show it "in the browser", it is still Discord's copy).</p><p><b>On a PC:</b> download the file, then double-click it (or right-click → Open with → Chrome / Edge). <b>On a phone:</b> use the online link instead of the file.</p></div></main></div>
+
+<script>
+let D = /*DATA*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ICONBASE = /*ICONBASE*/"icons/";
+function icon(k, s = 32) {
+  const e = k && D.icons[k]; if (!e) return s >= 40 ? `<span class="ic" style="width:${s}px;height:${s}px"></span>` : "";
+  const M = D.iconMeta, sc = s / M.cell, x = (e[1] % M.cols) * s, y = Math.floor(e[1] / M.cols) * s;
+  return `<span class="ic" loading="lazy" style="width:${s}px;height:${s}px;background-image:url(${ICONBASE}${e[0]}.webp);background-size:${M.cols * s}px auto;background-position:-${x}px -${y}px"></span>`;
+}
+const withIc = (ix) => (v, r) => `<span class="nm">${icon(r[ix], 40)}${esc(v)}</span>`;
+const fmt = v => typeof v === "number" ? v.toLocaleString("en-US") : esc(v);
+let SHOW_UN = true;
+try { SHOW_UN = localStorage.getItem("nhw-all") !== "0"; } catch (e) {}
+
+const RAR = {Rare:"r3","Rare+":"r3",Epic:"r5",Legendary:"r6",Mythic:"r7"};
+const rarPill = r => r && r !== "—" ? `<span class="pill ${RAR[r]||""}">${esc(r)}</span>` : "";
+const unPill = u => u ? `<span class="pill un" title="${esc(u)}">New Horizon</span>` : "";
+
+/* ---------- generic sortable / searchable table ---------- */
+function table(el, cols, rows, opts = {}) {
+  let q = "", sortI = opts.sort ?? -1, asc = opts.asc ?? true, limit = 150, filt = {};
+  const filters = opts.filters || [];
+  el.innerHTML = `<div class="bar"><input type="search" placeholder="Filter ${esc(opts.what||"rows")}…" aria-label="Filter">${
+    filters.map((f, i) => `<select data-f="${i}" aria-label="${esc(f.label)}"><option value="">${esc(f.label)}: all</option>${
+      [...new Set(rows.map(r => r[f.col]).flatMap(v => f.split ? String(v).split(/,\s*/) : [v]).filter(v => v !== "" && v != null))]
+        .sort((a,b)=>typeof a==="number"?a-b:String(a).localeCompare(String(b))).map(v => `<option>${esc(v)}</option>`).join("")}</select>`).join("")
+  }<span class="count"></span></div><div class="tw"><table><thead><tr>${cols.map((c,i)=>`<th data-i="${i}">${esc(c.h)}</th>`).join("")}</tr></thead><tbody></tbody></table></div><button class="more" hidden>Show more</button>`;
+  const tb = el.querySelector("tbody"), cnt = el.querySelector(".count"), more = el.querySelector(".more");
+  function draw() {
+    let rs = rows.filter(r => (SHOW_UN || !opts.unCol || !r[opts.unCol]));
+    for (const [i, v] of Object.entries(filt)) if (v) { const f = filters[i]; rs = rs.filter(r => f.split ? String(r[f.col]).split(/,\s*/).includes(v) : String(r[f.col]) === v); }
+    if (q) { const ws = q.toLowerCase().split(/\s+/); rs = rs.filter(r => { const s = r.join(" ").toLowerCase(); return ws.every(w => s.includes(w)); }); }
+    if (sortI >= 0) { const k = cols[sortI].k; rs = [...rs].sort((a,b) => { const x=a[k], y=b[k]; const d = (typeof x==="number"&&typeof y==="number") ? x-y : String(x).localeCompare(String(y)); return asc?d:-d; }); }
+    cnt.textContent = `${rs.length.toLocaleString()} of ${rows.length.toLocaleString()}`;
+    tb.innerHTML = rs.slice(0, limit).map(r => `<tr>${cols.map(c => `<td class="${c.cls||""}">${c.f ? c.f(r[c.k], r) : fmt(r[c.k])}</td>`).join("")}</tr>`).join("");
+    more.hidden = rs.length <= limit;
+    el.querySelectorAll("th").forEach((th,i) => { th.classList.toggle("sorted", i===sortI); th.classList.toggle("asc", i===sortI && asc); });
+  }
+  el.querySelector(".bar input").addEventListener("input", e => { q = e.target.value.trim(); limit = 150; draw(); });
+  el.querySelectorAll("select").forEach(s => s.addEventListener("change", e => { filt[e.target.dataset.f] = e.target.value; limit = 150; draw(); }));
+  el.querySelectorAll("th").forEach(th => th.addEventListener("click", () => { const i = +th.dataset.i; if (sortI === i) asc = !asc; else { sortI = i; asc = true; } draw(); }));
+  more.addEventListener("click", () => { limit += 300; draw(); });
+  if (opts.initQ) { el.querySelector(".bar input").value = opts.initQ; q = opts.initQ; }
+  draw();
+}
+const N = (h,k) => ({h,k,cls:"num"});
+const T = (h,k,cls) => ({h,k,cls});
+
+/* ---------- sections ---------- */
+const S = {};
+const GROUPS = [
+  ["Start", [["overview","Game guide"],["build","Build maker"],["stats","Stats & elements"],["effects","Status effects"],["ranks","Ranks & exams"]]],
+  ["Powers", [["talents","Talents"],["secrets","Secret Talents"],["senjutsu","Senjutsu"],["jutsu","Jutsu"]]],
+  ["Progression", [["path","Shinobi Path"],["clan","Clan Library"]]],
+  ["Equipment", [["weapons","Weapons"],["back","Back items"],["accessory","Accessories"],["armor","Armor (clothes)"],["hair","Hair"],["sets","Gear sets"],["scrolls","Back item scrolls"]]],
+  ["Companions", [["pets","Pets"],["npcs","NPC allies"]]],
+  ["Modes", [["missions","Missions"],["arena","Arena & Labyrinth"],["special","Mission Room training"],["hunting","Hunting House"],["coop","Co-op Raids"],["events","Events"]]],
+  ["Economy", [["items","Items & materials"],["forge","Forge recipes"],["gacha","Summon & gacha"],["shops","Shops"],["rewards","Daily & weekly rewards"],["achievements","Achievements"],["pass","Shinobi Pass & fund"],["vip","VIP levels"],["diamonds","Diamond shop & packs"]]],
+  ["Tables", [["xp","Level XP"],["cosmetic","Titles & name colours"],["enemies","Enemies"]]],
+];
+const COUNTS = () => ({arena:D.arena.length, effects:D.effects.length,talents:D.talents.filter(t=>t.kind==="Talent"&&(SHOW_UN||!t.unrel)).length, secrets:D.talents.filter(t=>t.kind!=="Talent"&&(SHOW_UN||!t.unrel)).length,
+  senjutsu:D.senjutsu.filter(s=>SHOW_UN||!s.unrel).length, jutsu:D.jutsu.filter(j=>SHOW_UN||!j[9]).length,
+  weapons:(D.gear.weapon||[]).filter(g=>SHOW_UN||!g[9]).length, back:(D.gear.back||[]).filter(g=>SHOW_UN||!g[9]).length, accessory:(D.gear.accessory||[]).filter(g=>SHOW_UN||!g[9]).length,
+  armor:(D.gear.body||[]).filter(g=>SHOW_UN||!g[9]).length, hair:(D.gear.hair||[]).filter(g=>SHOW_UN||!g[9]).length, sets:D.sets.length, scrolls:D.overrides.length,
+  pets:D.pets.filter(p=>SHOW_UN||!p.unrel).length, npcs:D.misc.npcs.length, missions:D.missions.length, special:D.special.length, hunting:D.hunts.length, coop:D.coop.length, events:D.events.length,
+  items:D.items.length, forge:D.forge.length, achievements:D.misc.ach.length, enemies:D.enemies.length});
+
+S.overview = el => {
+  const c = COUNTS();
+  el.innerHTML = `<h2>Ninja Horizon game guide</h2>
+  <p class="lead">Everything in this wiki is read straight from the game's own data tables (version ${D.meta.version}, published ${esc(D.meta.published.replace("T"," ").slice(0,16))} UTC). Numbers are the real values the game uses. Everything is shown. Items tagged <span class="pill un">New Horizon</span> are the game's own new content (marked separately from the original Ninja Saga content in the files); untick <b>Show all content</b> to hide them.</p>
+  <div class="stat">${[["Talents",c.talents],["Secret Talents",c.secrets],["Senjutsu schools",c.senjutsu],["Jutsu",c.jutsu],["Weapons",c.weapons],["Back items",c.back],["Pets",c.pets],["Missions",c.missions]].map(([a,b])=>`<div><b>${fmt(b)}</b><span>${a}</span></div>`).join("")}</div>
+  <div class="grid2 modes">
+  ${[
+   ["Missions (Mission Room)","The main story. "+D.missions.length+" stages in grades E → S across 18 regions, from the Training Fields to the Black Spire. Each one gives the gold and XP in the Missions table. Missions unlock one after another, and early ones (about Lv 1–20) have no Auto button. Some missions are puzzle trials (hand seals, Kekkai, quiz)."],
+   ["Rank exams","Your level stops at each rank cap until you pass the exam: Genin cap 20 → Chunin exam, 40 → Jounin, 60 → Special Jounin, 80 → the Senjutsu exam, then 100. Each exam is a run of stages (quiz, puzzles, solo duels, team battles). Passing unlocks pets, Talents, Secret Talents and Senjutsu. See Ranks & exams."],
+   ["Mission Room training","Special missions that train Talent Points (TP) and Senjutsu Spirit (SS). Each is a short puzzle: Mastermind runes, Balance, Lights Out, Memory Pairs or Skill Memory hand seals. Solving too fast gets refused, so play at normal pace."],
+   ["Academy","Learn elemental Ninjutsu (Fire, Wind, Lightning, Earth, Water), Genjutsu and Taijutsu for gold. The Advanced Academy sells stronger jutsu. A free ninja can learn 2 elements; the Emblem gives a third."],
+   ["Talent (Talent house)","After the Jounin exam you can learn one Talent; after Special Jounin, a Secret Talent too. Each has 3–6 skills that you rank up from I to X with Talent Points. Every rank is listed with damage, CP, cooldown and effect."],
+   ["Senjutsu Hill","Opens after the Lv 80 exam. Choose a Sage school (Toad, Snake…). Senjutsu skills use SP instead of CP and are upgraded with Spirit (SS). Sage Mode uses the full SP bar for +5% damage and free Senjutsu for 5 turns. The game's Auto never uses Senjutsu."],
+   ["Hunting House","Fight named beasts by rank for gold, XP and crafting materials. The drop list shows what each hunt can give. Event hunts appear during events."],
+   ["Arena","Ranked PvP ladder (wins and losses move your rating), Live PvP turn-based duels with a turn clock, and Co-op Raid: 3 players attack a boss's parts (Head, Left Arm, Right Arm). A raid costs 20 raid stamina."],
+   ["World Boss & Event Boss","Server bosses fought with their own stamina bar (+20 regenerates over time, or refill for tokens). They have no quick battle, so the fight plays out on Auto."],
+   ["Clan","Join or found a clan. Clan battles use clan stamina (Recover Stamina gives +50 for 20 tokens). Members earn reputation over a season, and the clan can rally to defend its base."],
+   ["Shinobi Tower","Climb floors of wave battles. Each floor is harder than the last."],
+   ["Shinobi Labyrinth","A run across 3 veils. Pick a path of tiles (normal, Elite, boss); after each win you choose a talisman that buffs the run. A new Labyrinth opens every 2 days."],
+   ["Forge & Market","Turn materials from hunts, raids and events into weapons, back items and pets. "+D.forge.length+" recipes, listed in Forge recipes."],
+   ["Summon, Daily Draw & Scratch Card","Gacha machines with pools of gear and pets. The free daily spin, scratch card and free summon are in Summon & gacha with the exact weights."],
+   ["Daily Tasks, Weekly, Check-in, Achievements","Daily quests fill the activity bar and open chests. Weekly quests open the weekly chests. Check-in pays out on a 28-day calendar. Achievements give points that unlock extra rewards."],
+   ["Shinobi Pass, Growth Fund, Packages, VIP","Season pass with a free and a premium track. The Growth Fund pays tokens at set levels. VIP and the Emblem unlock extra Talents, Senjutsu schools and the third element."],
+  ].map(([h,p])=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join("")}
+  </div>`;
+};
+
+S.stats = el => {
+  el.innerHTML = `<h2>Stats & elements</h2><p class="lead">What the numbers on your ninja and on gear mean in battle.</p>
+  <div class="grid2">${[
+   ["HP","Health. At 0 you are out of the fight. Some talents drain a % of the target's HP every turn."],
+   ["CP","Chakra, spent on jutsu and talent skills (the CP column in every skill table)."],
+   ["SP","Sage power for Senjutsu (after Lv 80). It recovers at the start of each turn; Sage Mode stops that recovery while active."],
+   ["Agility","Decides who moves first and how often you act."],
+   ["Damage","Weapon damage is added to your basic attack. Weapons list their flat damage."],
+   ["Dodge / Accuracy","Dodge is the chance to avoid a hit. Accuracy (shown in data as \"dodge reduction\") cancels the enemy's dodge."],
+   ["Critical","Chance for a critical hit and its bonus damage."],
+   ["Combustion (Fire)","Chance on each attack to <b>combust</b>: you get the Combustion buff for 2 turns and your attacks deal extra damage (the game's base combustion bonus is +30%). Chance = 0.4% per Fire point, plus any \"Combustion chance\" from your weapon, back item, accessory, pet or buffs. Enemy jutsu can lower it (e.g. Strong Arm of Suiten −20%, Kahuna, Horn Pierce)."],
+   ["Purify","Chance to clear negative effects (burn, bleed, stun…). Each Water point gives 0.4% purify chance."],
+   ["Reactive Force (Earth)","When you are hit, a chance to send <b>30%</b> of the damage you took back to the attacker. Chance = 0.4% per Earth point, plus \"Reactive Force chance\" from weapon, back item, accessory, buffs and pet. It does not trigger if the attack missed."],
+   ["Elements","Fire, Wind, Lightning, Earth and Water. A free ninja learns 2 elements, the Emblem a third. Each point in an element strengthens its jutsu. Genjutsu and Taijutsu need no element."],
+   ["Emblem","Premium membership. Skills marked <span class='pill emb'>Emblem</span> can only be learned with it."],
+   ["Cooldown","Turns before the skill can be used again."],
+  ].map(([h,p])=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join("")}</div>
+  <h3 style="margin:20px 0 8px">What each element point gives</h3><p class="meta">From the game's battle rules. Up to 100 points per element.</p>
+  <div class="tw"><table><thead><tr><th>Element</th><th>Per point</th><th>At 100 points</th><th>Special</th></tr></thead><tbody>
+  ${[["Fire","+1% damage on Fire jutsu, +0.4% damage on every skill, +0.4% Combustion chance","+100% Fire jutsu damage, +40% skill damage, 40% Combustion","Combustion"],
+     ["Water","+1% damage on Water jutsu, +30 CP, +0.4% Purify chance","+100% Water jutsu damage, +3,000 CP, 40% Purify","Purify"],
+     ["Wind","+1% damage on Wind jutsu, +0.4% dodge, +1 agility","+100% Wind jutsu damage, +40% dodge, +100 agility","Dodge"],
+     ["Lightning","+1% damage on Lightning jutsu, +0.4% critical chance, +0.8% critical damage","+100% Lightning jutsu damage, +40% critical chance, +80% critical damage","Critical"],
+     ["Earth","+1% damage on Earth jutsu, +30 HP, +0.4% Reactive Force chance","+100% Earth jutsu damage, +3,000 HP, 40% Reactive Force","HP, Reactive Force"]].map(r=>`<tr><td class="name">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}
+  </tbody></table></div>`;
+};
+
+const TYPE_PILL = {Debuff:"red", Buff:"r3", Instant:"", "Passive (gear)":"emb", "Passive (talent)":"emb"};
+S.effects = el => {
+  const main = D.effects.filter(e => e[10] && e[3] && !e[1].startsWith("cast_"));
+  const grp = t => main.filter(e => e[2] === t || (t === "Passive" && e[2].startsWith("Passive")));
+  const card = e => `<div class="card"><h3>${esc(e[0])} <span class="pill ${TYPE_PILL[e[2]]||""}">${esc(e[2])}</span></h3><p>${esc(e[3])}</p>
+    ${e[4]?`<p class="meta"><b>In game:</b> “${esc(e[4])}”</p>`:""}<p class="meta"><b>Used by:</b> ${esc(e[7])}${e[6]>6?` and ${e[6]-6} more`:""}</p></div>`;
+  el.innerHTML = `<h2>Status effects</h2><p class="lead">Every buff, debuff and passive effect the game uses, read from the effect data of all jutsu, talents, Senjutsu, gear, pets, enemies and items. <b>Debuffs</b> hit the enemy, <b>buffs</b> help you or your team, <b>passives</b> are always on while the gear or talent is equipped, and <b>instant</b> effects happen once when the hit lands. Durations count the target's turns. Purify clears debuffs; Dispel clears buffs.</p>
+   <h3 style="margin:14px 0 8px">Debuffs (on the enemy)</h3><div class="cards">${grp("Debuff").map(card).join("")}</div>
+   <h3 style="margin:18px 0 8px">Buffs (on you or allies)</h3><div class="cards">${grp("Buff").concat(grp("Instant")).map(card).join("")}</div>
+   <h3 style="margin:18px 0 8px">Passive bonuses (gear and talents)</h3><div class="cards">${grp("Passive").map(card).join("")}</div>
+   <h3 style="margin:22px 0 8px">All ${D.effects.length} effect types</h3><p class="meta">Includes rare and special ones. "Game ID" is the effect's internal name; "Example" is real game text from a skill that uses it.</p><div id="efx"></div>`;
+  table($("#efx"), [T("Effect",0,"name"),{h:"Type",k:2,f:v=>`<span class="pill ${TYPE_PILL[v]||""}">${esc(v)}</span>`},{h:"What it does",k:3,cls:"wide"},{h:"Example (game text)",k:4,cls:"wide"},T("Found on",5),N("Uses",6),{h:"Used by",k:7,cls:"wide"},T("Hits",8),T("Game ID",1)],
+    D.effects, {what:"effects", filters:[{label:"Type",col:2},{label:"Found on",col:5,split:true}]});
+};
+S.vip = el => {
+  if (!D.vip) { el.innerHTML = "<h2>VIP levels</h2><p>No VIP data captured yet.</p>"; return; }
+  const P = D.vip.perks, fmtP = (p, v) => p[3].replace("{v}", v);
+  el.innerHTML = `<h2>VIP levels</h2><p class="lead">VIP has 15 levels in 5 tiers (Bronze, Silver, Gold, Jade, Crimson). VIP points come from buying Diamonds. Each level gives a daily gift and perks; daily counts reset at 00:00 UTC.</p>
+   <div class="tw"><table><thead><tr><th>Lv</th><th>Tier</th><th>Points</th><th>Daily gift</th><th>Level chest</th>${P.map(p=>`<th title="${esc(p[4])}">${esc(p[1])}</th>`).join("")}</tr></thead><tbody>
+   ${D.vip.levels.map(L=>`<tr><td class="num">${L[0]}</td><td>${esc(L[1])}</td><td class="num">${fmt(L[2])}</td><td>${esc(L[3])}</td><td>${esc(L[5]||"—")}</td>${P.map(p=>`<td class="num">${L[4][p[0]]!=null?esc(fmtP(p,L[4][p[0]])):"—"}</td>`).join("")}</tr>`).join("")}
+   </tbody></table></div><h3 style="margin:20px 0 8px">What each perk does</h3><div class="cards">${P.map(p=>`<div class="card"><h3>${esc(p[1])}</h3><p class="meta">${esc(p[2])}</p>${p[4]?`<p>${esc(p[4])}</p>`:""}</div>`).join("")}</div>`;
+};
+S.diamonds = el => {
+  const X = D.shopx || {};
+  el.innerHTML = `<h2>Diamond shop & packs</h2><p class="lead">The Packages building (Ninja Market) has 5 tabs: Weekly, Special, Diamonds, Tokens and Gold. Diamonds are bought with real money; the other market packs are bought with Diamonds. Buying Diamonds also gives VIP points.</p>
+   <div class="grid2"><div class="card"><h3>Diamonds tab (real money, USD)</h3><div class="tw" style="margin-top:8px"><table><thead><tr><th>Pack</th><th>Diamonds</th><th>Price</th><th>Diamonds per $</th></tr></thead><tbody>
+   ${(X.diamonds||[]).map(d=>`<tr><td class="name">${esc(d[2]||"")}</td><td class="num">${fmt(d[0])}</td><td class="num">$${d[1]}</td><td class="num">${Math.round(d[0]/parseFloat(d[1]))}</td></tr>`).join("")}</tbody></table></div><p class="meta">Every pack has the same rate (about 101 Diamonds per dollar), so bigger packs give no extra unless an event Diamond bonus is running.</p></div>
+   <div class="card"><h3>This week's Weekly packs</h3><p class="meta">Week ${esc((X.week||[])[0]||"")} → ${esc((X.week||[])[1]||"")}; the weekly line-up rotates through ${esc((X.week||[])[2]||"?")} weeks.</p><div class="tw"><table><thead><tr><th>Pack</th><th>Type</th><th>Diamonds</th><th>Gear</th><th>Jutsu</th><th>Pets</th></tr></thead><tbody>
+   ${(X.weekly||[]).map(w=>`<tr><td class="name">${esc(w[0])}</td><td>${esc(w[1])}</td><td class="num">${fmt(w[2])}</td><td class="num">${w[3]}</td><td class="num">${w[4]}</td><td class="num">${w[5]}</td></tr>`).join("")}</tbody></table></div></div></div>
+   <div class="grid2" style="margin-top:14px"><div class="card"><h3>Tokens tab (paid in Diamonds)</h3><div class="tw" style="margin-top:8px"><table><thead><tr><th>Tokens</th><th>Diamonds</th><th>Tokens per Diamond</th><th></th></tr></thead><tbody>
+   ${(X.tokens||[]).map(d=>`<tr><td class="num">${fmt(d[0])}</td><td class="num">${fmt(d[1])}</td><td class="num">${(d[0]/d[1]).toFixed(2)}</td><td>${d[2]?`<span class="pill emb">${esc(d[2])}</span>`:""}</td></tr>`).join("")}</tbody></table></div><p class="meta">Bigger packs give more Tokens per Diamond: 2.0 for the smallest up to 3.2 for the biggest.</p></div>
+   <div class="card"><h3>Gold tab (paid in Diamonds)</h3><div class="tw" style="margin-top:8px"><table><thead><tr><th>Gold</th><th>First buy (×2)</th><th>Diamonds</th><th>Gold per Diamond</th></tr></thead><tbody>
+   ${(X.gold||[]).map(d=>`<tr><td class="num">${fmt(d[0])}</td><td class="num">${fmt(d[1])}</td><td class="num">${fmt(d[2])}</td><td class="num">${fmt(Math.round(d[0]/d[2]))}</td></tr>`).join("")}</tbody></table></div><p class="meta">The first purchase of each Gold pack size gives double Gold. Bigger packs give more Gold per Diamond (220 up to 360).</p></div></div>
+   <h3 style="margin:20px 0 8px">Special tab and all market offers (paid in Diamonds)</h3><p class="lead">Every offer the market sells for Diamonds, with its real price, what it contains and when it ends — read from the game's own market data (the Gold and Tokens packs are in the tables above). "Once per account" packs can only be bought one time.</p><div id="spc"></div>
+   <h3 style="margin:20px 0 8px">All pack names the server reported</h3><p class="meta">Includes older and event packs that may no longer be on sale.</p>
+   <div class="cards">${(X.catalog||[]).map(c=>`<div class="card"><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p></div>`).join("")}</div>
+   <h3 style="margin:20px 0 8px">Other ways to spend</h3><div class="grid2">
+   <div class="card"><h3>Emblem</h3><p>Premium membership: a third element, Emblem-only Talents and Senjutsu, +20% mission XP and a 40,000 gold daily gift.</p></div>
+   <div class="card"><h3>Shinobi Pass</h3><p>30-tier season pass with a free and a premium track (see Shinobi Pass & fund).</p></div>
+   <div class="card"><h3>Growth Fund</h3><p>Pays tokens at levels 10 to 100 (10 payouts).</p></div>
+   <div class="card"><h3>Star cards</h3><p>Daily and weekly star cards pay out every day they are active.</p></div></div>`;
+};
+
+const _diamondsOld = S.diamonds;
+S.diamonds = el => { _diamondsOld(el); const sp = (D.shopx||{}).special||[];
+  table($("#spc"), [T("Pack",0,"name"),T("Type",1),{h:"Badge",k:2,f:v=>v?`<span class="pill">${esc(v)}</span>`:""},{h:"Diamonds",k:3,cls:"num",f:v=>v?fmt(+v):""},T("Section",5),T("Ends",6),T("Limit",7),{h:"What you get",k:9,cls:"wide"},{h:"Description",k:8,cls:"wide"}],
+    sp.filter(r => !["Gold","Tokens","Diamonds"].includes(r[1])), {what:"packs", filters:[{label:"Type",col:1},{label:"Section",col:5}]}); };
+S.ranks = el => {
+  el.innerHTML = `<h2>Ranks & exams</h2><p class="lead">Your level is capped at each rank until you pass that rank's exam.</p><div class="cards">${
+    D.ranks.map((r,i,a)=>`<div class="card"><h3>${esc(r.rank.replace("_"," "))} → ${esc(a[i+1]?a[i+1].rank.replace("_"," "):"top rank")} <small class="pill">level cap ${r.cap}</small></h3>
+    <p class="meta"><b>Exam stages:</b> ${r.exam.map(esc).join(" → ")}</p>
+    <p class="meta"><b>Passing unlocks:</b> ${esc(r.unlocks||"—")}</p>
+    ${r.choice?`<p class="meta"><b>Choose one skill:</b> ${esc(r.choice)}</p>`:""}
+    ${r.tensai?`<p class="meta"><b>Perfect run (Tensai):</b> ${esc(r.tensai)}</p>`:""}</div>`).join("")}</div>
+    <h3 style="margin-top:22px">Jutsu given at levels</h3><div id="lj"></div>`;
+  table($("#lj"), [N("Level",0),T("Jutsu",1,"name"),T("Mode",2)], D.misc.lvjutsu, {what:"level rewards"});
+};
+
+function talentPage(el, kind) {
+  const list = D.talents.filter(t => t.kind === kind && (SHOW_UN || !t.unrel));
+  el.innerHTML = `<h2>${kind}s</h2><p class="lead">${kind==="Talent"
+    ? "Talents open after the Jounin exam (Lv 40). Every skill ranks up from I to X; open a skill to see its numbers at each rank."
+    : "Secret Talents open after the Special Jounin exam (Lv 60). Each has 3 skills that rank I to X."}</p>
+    <div class="bar"><input type="search" id="tq" placeholder="Filter by talent or skill name…" aria-label="Filter talents"><span class="count">${list.length} ${kind.toLowerCase()}s</span></div>
+    <div class="cards" id="tc"></div>`;
+  const draw = q => {
+    $("#tc").innerHTML = list.filter(t => !q || (t.name + " " + t.skills.map(s=>s.name+" "+s.lead).join(" ")).toLowerCase().includes(q)).map(t => `
+    <div class="card" id="t-${t.id}"><h3 style="display:flex;align-items:center">${icon(t.ic,48)}${esc(t.name)}</h3>
+      <div>${t.emblem?'<span class="pill emb">Emblem</span>':""}${unPill(t.unrel)}<span class="pill">${esc(t.cost)}</span><span class="pill">${t.skills.length} skills</span></div>
+      <p>${esc(t.desc)}</p>
+      ${t.skills.map(s => `<details><summary>${icon(s.ic,28)}${esc(s.name)} <small>Lv ${s.lv} · ${s.passive?"passive":esc(s.target)} · ${esc(s.pos)}${s.dep?" · needs "+esc(s.dep):""}</small></summary>
+        <p class="meta">${esc(s.lead)}</p>
+        <div class="skl tw"><table><thead><tr><th>Rank</th><th>Damage</th><th>CP</th><th>CD</th><th>Effect at this rank</th></tr></thead><tbody>
+        ${s.levels.map(L=>`<tr><td class="num">${L[0]}</td><td class="num">${fmt(L[1])}</td><td class="num">${fmt(L[2])}</td><td class="num">${L[3]}</td><td>${esc(L[4]||"—")}</td></tr>`).join("")}
+        </tbody></table></div></details>`).join("")}
+    </div>`).join("") || "<p>No match.</p>";
+  };
+  $("#tq").addEventListener("input", e => draw(e.target.value.trim().toLowerCase()));
+  draw("");
+}
+S.talents = el => talentPage(el, "Talent");
+S.secrets = el => talentPage(el, "Secret Talent");
+
+S.senjutsu = el => {
+  const list = D.senjutsu.filter(s => SHOW_UN || !s.unrel);
+  el.innerHTML = `<h2>Senjutsu</h2><p class="lead">Sage arts from Senjutsu Hill (after the Lv 80 exam). Skills cost SP; each skill level is bought with Spirit.</p>
+   <div class="card" style="margin-bottom:14px"><h3>Spirit cost per skill level</h3><div class="tw" style="margin-top:8px"><table><thead><tr>${D.senUp.map(x=>`<th>Lv ${x[0]}</th>`).join("")}</tr></thead><tbody><tr>${D.senUp.map(x=>`<td class="num">${fmt(x[1])}</td>`).join("")}</tr></tbody></table></div>
+   <p class="meta">Total to reach level 10: ${fmt(D.senUp.reduce((a,x)=>a+x[1],0))} Spirit.</p></div>
+   <div class="cards">${list.map(s=>`<div class="card"><h3 style="display:flex;align-items:center">${icon(s.ic,48)}${esc(s.name)}</h3>
+     <div>${s.emblem?'<span class="pill emb">Emblem</span>':""}${unPill(s.unrel)}<span class="pill">${esc(s.cost)}</span>${s.animal?`<span class="pill">${esc(s.animal)}</span>`:""}<span class="pill">${s.skills.length} skills</span></div>
+     ${s.skills.filter(k=>SHOW_UN||!k.unrel).map(k=>`<details><summary>${icon(k.ic,28)}${esc(k.name)} <small>Lv ${k.lv} · ${esc(k.el)} · CD ${k.cd}${k.deps.length?" · needs "+esc(k.deps.join(", ")):""}</small></summary>
+       <div class="skl tw"><table><thead><tr><th>Lv</th><th>Damage</th><th>SP</th><th>Effect</th></tr></thead><tbody>
+       ${k.levels.map(L=>`<tr><td class="num">${L[0]}</td><td class="num">${fmt(L[1])}</td><td class="num">${fmt(L[2])}</td><td>${esc(L[3])}</td></tr>`).join("")}</tbody></table></div></details>`).join("")}
+   </div>`).join("")}</div>`;
+};
+
+S.jutsu = el => {
+  el.innerHTML = `<h2>Jutsu</h2><p class="lead">All learnable jutsu (non-talent). Values are for the highest rank of each jutsu.</p><div id="tb"></div>`;
+  table($("#tb"), [{h:"Name",k:0,cls:"name",f:withIc(12)},T("Type",1),N("Lv",2),N("Damage",3),N("CP",4),N("CD",5),{h:"Effect",k:6,cls:"wide"},T("Learned at",7),{h:"Price / where",k:8,cls:"wide"},{h:"",k:9,f:unPill},T("Rarity",11)],
+    D.jutsu, {what:"jutsu", sort:2, unCol:9, filters:[{label:"Type",col:1},{label:"Learned at",col:7,split:true}]});
+};
+
+function gearPage(slot, title, lead, dmg) {
+  return el => {
+    el.innerHTML = `<h2>${title}</h2><p class="lead">${lead}</p><div id="tb"></div>`;
+    const cols = [{h:"Name",k:0,cls:"name",f:withIc(12)},N("Lv",1)];
+    if (dmg) cols.push(N("Damage",2));
+    cols.push({h:"Rarity",k:3,f:rarPill},{h:"Effect / description",k:5,cls:"wide"});
+    if (slot==="body"||slot==="hair") cols.push(T("Gender",6),{h:"Other version",k:14,cls:"name",f:(v,r)=>v?`${r[13]?icon(r[13],32):""} <small>${r[15]==="female"?"♀":r[15]==="male"?"♂":""} ${v===r[0]?(r[15]==="female"?"girl version":"boy version"):esc(v)}</small>`:'<small class="meta">—</small>'});
+    cols.push(T("Set",7),T("Price",4),{h:"Where to get",k:8,cls:"wide"},{h:"",k:9,f:(v,r)=>unPill(v)+(r[11]?'<span class="pill emb">VIP</span>':"")});
+    const f = [{label:"Rarity",col:3}];
+    if (slot==="body"||slot==="hair") f.push({label:"Gender",col:6});
+    table($("#tb"), cols, D.gear[slot]||[], {what:title.toLowerCase(), sort:1, unCol:9, filters:f});
+  };
+}
+S.weapons = gearPage("weapon","Weapons","Weapons add flat damage to your attack, and many add an effect after the weapon is used.",true);
+S.back = gearPage("back","Back items","Back items give passive effects (damage, dodge, accuracy…). A back item scroll can replace these effects.");
+S.accessory = gearPage("accessory","Accessories","Rings and accessories with passive bonuses.");
+S.armor = gearPage("body","Armor (clothes)","Body outfits are cosmetic: they change your look, not your stats. Each outfit has a male and a female version.");
+S.hair = gearPage("hair","Hair","Hair styles are cosmetic.");
+S.sets = el => { el.innerHTML = `<h2>Gear sets</h2><p class="lead">Wear every piece of a set for its bonus.</p><div id="tb"></div>`;
+  table($("#tb"), [T("Set",0,"name"),{h:"Pieces",k:1,cls:"wide"},{h:"Set bonus",k:2,cls:"wide"}], D.sets.map(s=>[s.name,s.members.join(", "),s.eff]), {what:"sets"}); };
+S.scrolls = el => { el.innerHTML = `<h2>Back item scrolls</h2><p class="lead">Scrolls that replace a back item's effects with their own. Remove the scroll to get the original effects back.</p><div id="tb"></div>`;
+  table($("#tb"), [T("Scroll",0,"name"),T("Slot",1),N("Lv",2),{h:"Effect",k:3,cls:"wide"}], D.overrides, {what:"scrolls"}); };
+
+S.pets = el => {
+  const list = D.pets.filter(p => SHOW_UN || !p.unrel);
+  el.innerHTML = `<h2>Pets</h2><p class="lead">Pets fight beside you after the Chunin exam. Each pet learns new skills as it levels up.</p>
+   <div class="bar"><input type="search" id="pq" placeholder="Filter pets…" aria-label="Filter pets"><span class="count">${list.length} pets</span></div><div class="cards" id="pc"></div>
+   <h3 style="margin-top:22px">Pet level XP</h3><div id="pxp"></div>`;
+  const draw = q => { $("#pc").innerHTML = list.filter(p=>!q||(p.name+" "+p.skills.map(s=>s[0]).join(" ")+" "+p.get).toLowerCase().includes(q)).map(p=>`<div class="card"><h3 style="display:flex;align-items:center">${icon(p.ic,56)}${esc(p.name)}</h3>
+    <div>${unPill(p.unrel)}${p.role?`<span class="pill">${esc(p.role)}</span>`:""}${p.el?`<span class="pill">${esc(p.el)}</span>`:""}<span class="pill">${esc(p.rates)}</span>${p.cost!=="free"?`<span class="pill">${esc(p.cost)}</span>`:""}</div>
+    ${p.desc?`<p>${esc(p.desc)}</p>`:""}${p.get?`<p class="meta"><b>Get it:</b> ${esc(p.get)}</p>`:""}
+    <div class="skl tw" style="margin-left:0"><table><thead><tr><th>Skill</th><th>Pet Lv</th><th>CD</th><th>Dmg +%</th><th>What it does</th></tr></thead><tbody>
+    ${p.skills.map(s=>`<tr><td class="name">${esc(s[0])}</td><td class="num">${s[1]}</td><td class="num">${s[2]}</td><td class="num">${s[3]}</td><td>${esc(s[4])}</td></tr>`).join("")}</tbody></table></div>
+    ${p.train.length?`<details><summary>Training costs <small>${p.train.length} steps</small></summary><div class="skl tw" style="margin-left:0"><table><thead><tr><th>Step</th><th>Cost</th></tr></thead><tbody>${p.train.map((c,i)=>`<tr><td class="num">${i+1}</td><td>${esc(c)}</td></tr>`).join("")}</tbody></table></div></details>`:""}</div>`).join(""); };
+  $("#pq").addEventListener("input", e => draw(e.target.value.trim().toLowerCase())); draw("");
+  table($("#pxp"), [N("Level",0),N("Total XP",1)], D.misc.petxp, {what:"levels"});
+};
+S.npcs = el => { el.innerHTML = `<h2>NPC allies</h2><p class="lead">NPC ninjas you can recruit into your team (Lv 20 ones cost 10 tokens; higher ones cost more). Used for team battles in rank exams.</p><div class="card"><p>${D.misc.npcs.map(esc).join(" · ")}</p></div>`; };
+
+S.missions = el => { el.innerHTML = `<h2>Missions</h2><p class="lead">Every mission stage with its level, rewards and region. <b>${D.missions.filter(m=>m[11]).length}</b> of them are on the Mission Board (the "Board #" is their place in the board list, top to bottom); the rest are follow-up stages of a chain, or rank exam stages, that open from another mission.</p><div id="tb"></div>`;
+  table($("#tb"), [T("Mission",0,"name"),T("Grade",1),N("Lv",2),N("XP",3),N("Gold",4),T("Region",5),{h:"Description",k:6,cls:"wide"},T("Type",7),T("",8),T("Item rewards",9),{h:"Board #",k:11,cls:"num",f:v=>v||"—"},T("Where",12),T("Fights with you",13),{h:"Story",k:10,cls:"wide",f:v=>v?`<details><summary><small>Read story</small></summary><p class="meta">${esc(v).replace(/ \/ /g,"<br>")}</p></details>`:""}], D.missions,
+   {what:"missions", sort:2, filters:[{label:"Grade",col:1},{label:"Region",col:5},{label:"Type",col:7},{label:"Where",col:12}]}); };
+S.arena = el => { el.innerHTML = `<h2>Arena & Labyrinth</h2><p class="lead">Ranked PvP tiers by rating, and how a Shinobi Labyrinth run works.</p>
+  <div class="grid2"><div class="card"><h3>Arena rating tiers</h3><div class="tw" style="margin-top:8px"><table><thead><tr><th>Tier</th><th>From rating</th></tr></thead><tbody>${D.arena.map(a=>`<tr><td class="name">${a[0]}</td><td class="num">${fmt(a[1])}</td></tr>`).join("")}</tbody></table></div>
+  <p class="meta">A win raises your rating and a loss lowers it. Live PvP is turn-based with a turn clock and has no Auto. Co-op Raid costs 20 raid stamina; refilling costs 50 tokens and fills the bar.</p></div>
+  <div class="card"><h3>Shinobi Labyrinth</h3><p>One run per Labyrinth; a new one opens every 2 days. The map has 3 veils. You move tile by tile:</p>
+  <p class="meta"><b>Entrance</b> start · <b>Battle</b> a guard camp, win to choose a talisman · <b>Elite</b> (red mask) a harder fight with better rewards · <b>Guardian</b> the veil boss · <b>Spring</b> heals the party · <b>Shrine</b> a blessing.</p>
+  <p class="meta"><b>Talismans</b> stack for the rest of the run: heal after each win, bonus rewards, Revival Incense (extra revive), Farsight Glass (talisman picks offer 4 choices), and more. Rerolls cost Ryo earned in the run.</p></div></div>`; };
+S.special = el => { el.innerHTML = `<h2>Mission Room training</h2><p class="lead">Puzzle missions that give Talent Points and Senjutsu Spirit.</p><div id="tb"></div>`;
+  table($("#tb"), [T("Mission",0,"name"),T("Rank",1),N("Lv",2),T("Trains",3),N("Reward",4),T("Puzzle",5),N("XP",6),N("Gold",7),T("",8)], D.special, {what:"trainings"}); };
+S.hunting = el => { el.innerHTML = `<h2>Hunting House</h2><p class="lead">Beasts to hunt, their rewards and the materials they drop.</p><div id="tb"></div>`;
+  table($("#tb"), [T("Hunt",0,"name"),T("Rank",1),N("Lv",2),N("XP",3),N("Gold",4),T("Venue",5),T("Event",6),{h:"Material drops",k:7,cls:"wide"},T("Enemies",8)], D.hunts,
+   {what:"hunts", sort:2, filters:[{label:"Rank",col:1},{label:"Event",col:6}]}); };
+S.coop = el => { el.innerHTML = `<h2>Co-op Raids</h2><p class="lead">Raid bosses for 3 players. Attack the parts; every part has its own stats.</p><div class="cards">${D.coop.map(c=>`<div class="card"><h3>${esc(c.name)} <small class="pill">Lv ${c.lv}</small>${c.event?`<small class="pill">${esc(c.event)}</small>`:""}</h3>
+  <p class="meta"><b>Rewards:</b> ${esc(c.drops)}</p><div class="tw"><table><thead><tr><th>Part</th><th>HP</th><th>CP</th><th>Dmg</th><th>Agi</th><th>Crit</th><th>Dodge</th><th>Acc</th><th>Purify</th></tr></thead><tbody>
+  ${c.parts.map(p=>`<tr><td class="name">${esc(p[0])}</td>${p.slice(1).map(v=>`<td class="num">${fmt(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`).join("")}</div>`; };
+S.events = el => { el.innerHTML = `<h2>Events</h2><p class="lead">Events in the game's calendar (UTC times). Event logins and bosses are listed below each one.</p><div id="tb"></div><h3 style="margin-top:22px">Event login rewards</h3><div id="el"></div>`;
+  table($("#tb"), [T("Event",0,"name"),T("ID",1),T("Starts",2),T("Ends",3),{h:"Tagline",k:4,cls:"wide"},T("Bosses",5),T("",6)], D.events, {what:"events", sort:2});
+  table($("#el"), [T("Event",0),N("Day",1),{h:"Reward",k:2,cls:"wide"}], D.misc.evlogin, {what:"days", filters:[{label:"Event",col:0}]}); };
+
+S.items = el => { el.innerHTML = `<h2>Items & materials</h2><p class="lead">Battle items, crafting materials and event materials.</p><div id="tb"></div>`;
+  table($("#tb"), [{h:"Item",k:0,cls:"name",f:withIc(6)},T("Type",1),N("Lv",2),T("Price",3),{h:"Description",k:4,cls:"wide"},{h:"Where to get",k:5,cls:"wide"}], D.items, {what:"items", filters:[{label:"Type",col:1}]}); };
+S.forge = el => { el.innerHTML = `<h2>Forge recipes</h2><p class="lead">What you can forge and what it costs.</p><div id="tb"></div>`;
+  table($("#tb"), [{h:"Result",k:0,cls:"name",f:withIc(6)},T("Kind",1),N("Lv",2),{h:"Cost & materials",k:3,cls:"wide"},T("Event",4),T("Venue",5)], D.forge, {what:"recipes", filters:[{label:"Kind",col:1},{label:"Event",col:4}]}); };
+S.gacha = el => { el.innerHTML = `<h2>Summon & gacha</h2><p class="lead">Every gacha machine and its pools. Weight is the relative chance inside its pool. The Daily Draw wheel is at the bottom.</p>${
+  Object.keys(D.gacha).map(k=>`<h3 style="margin:18px 0 8px">${esc(k.replace(/_/g," "))}</h3><div id="g-${k}"></div>`).join("")}<h3 style="margin:18px 0 8px">Daily Draw wheel</h3><div id="dd"></div>`;
+  for (const [k, v] of Object.entries(D.gacha)) {
+    const tot = {}; v.forEach(r => tot[r[0]] = (tot[r[0]]||0) + r[4]);
+    table($("#g-"+k), [T("Pool",0),{h:"Prize",k:1,cls:"name",f:withIc(6)},T("Kind",2),N("Amount",3),N("Weight",4),{h:"Chance in pool",k:4,cls:"num",f:(w,r)=>(100*w/tot[r[0]]).toFixed(2)+"%"}], v, {what:"prizes", filters:[{label:"Pool",col:0}]});
+  }
+  const tw = D.misc.draw.reduce((a,r)=>a+r[2],0);
+  table($("#dd"), [T("Prize",0),T("Amount",1),N("Weight",2),{h:"Chance",k:2,cls:"num",f:w=>(100*w/tw).toFixed(1)+"%"}], D.misc.draw, {what:"prizes"}); };
+S.shops = el => { el.innerHTML = `<h2>Shops</h2><p class="lead">Everything sold in the shops and its price.</p><div id="tb"></div><h3 style="margin-top:20px">Storefronts</h3><div id="sf"></div>`;
+  table($("#tb"), [T("Shop",0),{h:"Product",k:1,cls:"name",f:withIc(6)},T("Kind",2),T("Category",3),T("Price",4),T("",5)], D.shop, {what:"products", filters:[{label:"Shop",col:0},{label:"Kind",col:2}]});
+  table($("#sf"), [T("Storefront",0,"name"),T("Currency",1)], D.misc.shopfronts, {what:"storefronts"}); };
+S.rewards = el => { const m = D.misc; el.innerHTML = `<h2>Daily & weekly rewards</h2><p class="lead">Check-in calendar, daily and weekly quests and their chests.</p>
+  <div class="grid2"><div><h3>Check-in (28 days)</h3><div id="a"></div></div><div><h3>Daily quests</h3><div id="b"></div><h3 style="margin-top:14px">Daily activity chests</h3><div id="c"></div></div>
+  <div><h3>Weekly quests</h3><div id="d"></div><h3 style="margin-top:14px">Weekly chests</h3><div id="e"></div></div><div><h3>New player journey</h3><div id="f"></div></div></div>`;
+  table($("#a"), [N("Day",0),{h:"Reward",k:1,cls:"wide"}], m.login, {what:"days"});
+  table($("#b"), [T("Quest",0),N("Target",1),N("Activity",2),T("Reward",3)], m.dquest, {what:"quests"});
+  table($("#c"), [N("Activity",0),T("Reward",1)], m.dchest, {what:"chests"});
+  table($("#d"), [T("Quest",0),N("Target",1),T("Reward",2)], m.wquest, {what:"quests"});
+  table($("#e"), [N("Quests needed",0),T("Reward",1)], m.wchest, {what:"chests"});
+  table($("#f"), [N("Day",0),T("Goal",1,"name"),{h:"Task",k:2,cls:"wide"},N("Min Lv",3),T("Reward",4)], m.journey, {what:"days"}); };
+S.achievements = el => { el.innerHTML = `<h2>Achievements</h2><p class="lead">Each achievement has tiers: target → reward (points).</p><div id="tb"></div><h3 style="margin-top:20px">Achievement point rewards</h3><div id="ap"></div>`;
+  table($("#tb"), [T("Achievement",0,"name"),T("Goal",1),{h:"Tiers",k:2,cls:"wide"}], D.misc.ach, {what:"achievements"});
+  table($("#ap"), [N("Points",0),T("Reward",1)], D.misc.achpts, {what:"rewards"}); };
+S.pass = el => { el.innerHTML = `<h2>Shinobi Pass & Growth Fund</h2><div class="grid2"><div><h3>Growth Fund</h3><div id="gf"></div></div></div><h3 style="margin-top:20px">Shinobi Pass tiers</h3><div id="sp"></div>`;
+  table($("#gf"), [N("Level",0),N("Tokens",1)], D.misc.growth, {what:"levels"});
+  table($("#sp"), [T("Season",0),N("Tier",1),{h:"Free track",k:2,cls:"wide"},{h:"Premium track",k:3,cls:"wide"}], D.misc.pass, {what:"tiers", filters:[{label:"Season",col:0}]}); };
+S.xp = el => { el.innerHTML = `<h2>Level XP</h2><p class="lead">Total XP needed for each level, and XP from the previous level.</p><div id="tb"></div>`;
+  const r = D.misc.xp.map((x,i,a)=>[x[0],x[1],i?x[1]-a[i-1][1]:0]);
+  table($("#tb"), [N("Level",0),N("Total XP",1),N("XP from last level",2)], r, {what:"levels"}); };
+S.cosmetic = el => { el.innerHTML = `<h2>Titles & name colours</h2><div id="ti"></div><h3 style="margin-top:20px">Name colours</h3><div id="nc"></div>`;
+  table($("#ti"), [{h:"Title",k:0,cls:"name",f:(v,r)=>`<span style="color:${esc(r[3])}">${esc(v)}</span>`},T("Tier",1),T("Mode",2)], D.misc.titles, {what:"titles"});
+  table($("#nc"), [{h:"Name",k:0,cls:"name",f:(v,r)=>`<span style="color:${esc((r[3]||[])[0])}">${esc(v)}</span>`},T("Rarity",1),{h:"Description",k:2,cls:"wide"},T("Animation",4)], D.misc.colors, {what:"colours"}); };
+S.enemies = el => { el.innerHTML = `<h2>Enemies</h2><p class="lead">Every enemy in the game files.</p><div id="tb"></div>`;
+  table($("#tb"), [T("Enemy",0,"name"),T("Element",1),N("Skills",2),T("AI",3),{h:"Skills (cooldown, damage, effects)",k:4,cls:"wide"}], D.enemies, {what:"enemies", filters:[{label:"Element",col:1}]}); };
+
+/* ---------- global search ---------- */
+function globalSearch(q) {
+  const ws = q.toLowerCase().split(/\s+/), hit = s => { s = s.toLowerCase(); return ws.every(w => s.includes(w)); };
+  const out = [];
+  D.talents.forEach(t => { if (!SHOW_UN && t.unrel) return; t.skills.forEach(s => { if (hit(t.name+" "+s.name)) out.push([t.kind==="Talent"?"talents":"secrets", `${s.name}`, `${t.kind}: ${t.name} · Lv ${s.lv} · max ${s.levels.at(-1)?.[1]} dmg`]); }); if (hit(t.name)) out.push([t.kind==="Talent"?"talents":"secrets", t.name, t.kind]); });
+  D.senjutsu.forEach(s => s.skills.forEach(k => { if ((SHOW_UN||!k.unrel) && hit(k.name+" "+s.name)) out.push(["senjutsu", k.name, `Senjutsu: ${s.name}`]); }));
+  D.jutsu.forEach(j => { if ((SHOW_UN||!j[9]) && hit(j[0])) out.push(["jutsu", j[0], `${j[1]} · Lv ${j[2]} · ${j[3]} dmg`, j[12]]); });
+  const slots = {weapon:"weapons",back:"back",accessory:"accessory",body:"armor",hair:"hair"};
+  for (const [s, sec] of Object.entries(slots)) (D.gear[s]||[]).forEach(g => { if ((SHOW_UN||!g[9]) && hit(g[0])) out.push([sec, g[0], `${sec} · Lv ${g[1]}${g[2]?" · "+g[2]+" dmg":""}`, g[12]]); });
+  D.pets.forEach(p => { if ((SHOW_UN||!p.unrel) && hit(p.name)) out.push(["pets", p.name, "Pet", p.ic]); });
+  D.items.forEach(i => { if (hit(i[0])) out.push(["items", i[0], i[1], i[6]]); });
+  D.missions.forEach(m => { if (hit(m[0])) out.push(["missions", m[0], `Mission ${m[1]} · Lv ${m[2]}`]); });
+  D.hunts.forEach(h => { if (hit(h[0])) out.push(["hunting", h[0], `Hunt · Lv ${h[2]}`]); });
+  D.sets.forEach(s => { if (hit(s.name)) out.push(["sets", s.name, "Gear set"]); });
+  // second pass: things whose description / effect text mentions the words
+  const seen = new Set(out.map(r => r[1])), more = [], snip = t => { const i = t.toLowerCase().indexOf(ws[0]); return (i > 40 ? "…" : "") + t.slice(Math.max(0, i - 40), i + 90) + "…"; };
+  const add = (sec, name, text, ic, label) => { if (text && !seen.has(name) && hit(text)) { seen.add(name); more.push([sec, name, label + ": " + snip(text), ic]); } };
+  D.effects.forEach(e => add("effects", e[0], e[0] + " " + (e[3]||"") + " " + (e[4]||""), "", "Status effect"));
+  D.talents.forEach(t => { if (SHOW_UN || !t.unrel) t.skills.forEach(k => add(t.kind==="Talent"?"talents":"secrets", k.name, (k.levels||[]).map(L => L.at(-1)).join(" "), k.ic, t.kind + " skill")); });
+  D.senjutsu.forEach(s => s.skills.forEach(k => { if (SHOW_UN || !k.unrel) add("senjutsu", k.name, (k.levels||[]).map(L => L[3]).join(" "), k.ic, "Senjutsu"); }));
+  D.jutsu.forEach(j => { if (SHOW_UN || !j[9]) add("jutsu", j[0], j[6], j[12], "Jutsu"); });
+  for (const [s, sec] of Object.entries(slots)) (D.gear[s]||[]).forEach(g => { if (SHOW_UN || !g[9]) add(sec, g[0], g[5], g[12], sec); });
+  D.pets.forEach(p => { if (SHOW_UN || !p.unrel) add("pets", p.name, JSON.stringify(p.skills||p.desc||""), p.ic, "Pet"); });
+  D.items.forEach(i => add("items", i[0], i[4], i[6], "Item"));
+  if (more.length) { out.push(["", "", ""]); out.push(...more); }
+  const main = $("#main");
+  main.innerHTML = `<h2>Search: ${esc(q)}</h2><p class="lead">${out.filter(r=>r[0]).length} results${out.length>300?" (first 300 shown)":""}. Click one to open its section filtered to it.</p>${
+    out.slice(0,300).map(r=>!r[0]?`<h3 style="margin:16px 0 6px">Mentioned in descriptions</h3>`:`<div class="hit">${icon(r[3],28)}<a href="#${r[0]}" data-q="${esc(r[1])}">${esc(r[1])}</a> <span class="meta">${esc(r[2])}</span></div>`).join("")}`;
+  main.querySelectorAll("a[data-q]").forEach(a => a.closest(".hit").addEventListener("click", e => {
+    e.preventDefault(); pendingQ = a.dataset.q; $("#q").value = "";
+    const h = a.getAttribute("href"); if (location.hash === h) route(); else location.hash = h; }));
+}
+let pendingQ = "";
+
+/* ---------- Build maker: pick level, element points, gear, talents, Senjutsu, clan research and
+   Shinobi Path, and see every stat with where each part comes from. Rules from the game's battle code:
+   HP = 100 + 40/level + 30/Earth, CP = 100 + 40/level + 30/Water, agility = 10 + 1/level + 1/Wind,
+   crit 5% + 0.4%/Lightning, crit damage 150% + 0.8%/Lightning, dodge 5% + 0.4%/Wind, purify 0.4%/Water,
+   combustion 0.4%/Fire, reactive force 0.4%/Earth, jutsu damage +0.4%/Fire, +1% per point on jutsu of that element. Max 100 points per element,
+   1 point per level, 2 elements (3 with Emblem). 1 Talent + 2 Secret Talents. ---------- */
+const BM_EL = ["fire","water","wind","earth","lightning"];
+const BM_SRC = ["Base","Elements","Gear","Gear set","Talents","Senjutsu","Clan","Path"];
+// stat key -> [label, unit, group]
+const BM_STATS = {
+  hp:["Max HP","","Core"], cp:["Max CP","","Core"], agi:["Agility","","Core"], wdmg:["Weapon damage","","Core"],
+  dmg_flat:["Extra damage per hit","","Offense"], dmg_pct:["All damage","%","Offense"], jutsu_pct:["Jutsu (ninjutsu) damage","%","Offense"],
+  dmg_fire:["Fire jutsu damage","%","Offense"], dmg_water:["Water jutsu damage","%","Offense"], dmg_wind:["Wind jutsu damage","%","Offense"],
+  dmg_earth:["Earth jutsu damage","%","Offense"], dmg_lightning:["Lightning jutsu damage","%","Offense"],
+  dmg_taijutsu:["Taijutsu damage","%","Offense"], dmg_genjutsu:["Genjutsu damage","%","Offense"],
+  crit:["Critical chance","%","Offense"], critdmg:["Critical damage","%","Offense"], acc:["Accuracy","%","Offense"], comb:["Combustion chance","%","Offense"],
+  execute:["Damage to targets under 30% HP","%","Conditional"], opening:["Damage in your first 2 turns","%","Conditional"], mark:["Damage to debuffed targets","%","Conditional"],
+  cp_high:["Jutsu damage while CP ≥ 70%","%","Conditional"], low_hp_dmg:["Damage while your HP is low","%","Conditional"], low_hp_dr:["Damage reduction while HP is low","%","Conditional"],
+  dodge:["Dodge","%","Defense"], dr_pct:["Damage reduction","%","Defense"], dr_flat:["Flat damage reduction","","Defense"], purify:["Purify chance","%","Defense"],
+  rf:["Reactive Force chance","%","Defense"], cc_res:["Control resist (stun, freeze…)","%","Defense"], debuff_res:["Debuff resist","%","Defense"], crit_taken:["Critical damage taken","%","Defense"],
+  hp_regen_pct:["HP back each turn","% max HP","Sustain"], hp_regen_flat:["HP back each turn","HP","Sustain"], cp_regen_pct:["CP back each turn","% max CP","Sustain"], cp_regen_flat:["CP back each turn","CP","Sustain"],
+  cp_cost:["Jutsu CP cost","% less","Sustain"], item_heal:["Healing items","%","Sustain"],
+  pet_dmg:["Pet damage","%","Pet & team"], pet_dr:["Pet damage reduction","%","Pet & team"], pet_hp:["Pet max HP","%","Pet & team"], pack_dmg:["Your damage while your pet lives","%","Pet & team"],
+  pack_dr:["Your damage reduction while your pet lives","%","Pet & team"], ally_power:["Recruited allies HP and damage","%","Pet & team"], banner:["Team damage and max HP (banner)","%","Pet & team"],
+  rally:["Team damage in its first 3 turns","%","Pet & team"], crit_share:["Pet and allies get this % of your crit chance","%","Pet & team"], fury:["Damage after your pet or an ally falls","%","Pet & team"],
+};
+// effect kind -> stat (only always-on effects, chance 100). "%of" kinds are % of the base pool (level + element part).
+const BM_MAP = {
+  effect_max_hp:"hp", effect_max_hp_present:"hp%", bl_max_hp:"hp%", ss_max_hp:"hp%", bl_max_hp_fix_num:"hp",
+  effect_max_cp:"cp", effect_max_cp_present:"cp%", bl_max_cp:"cp%",
+  effect_agility:"agi", bl_speed:"agi%",
+  add_dodge_reduction:"acc", bl_accurate:"acc", add_dodge_bonus:"dodge", bl_dodge:"dodge",
+  add_critical_chance:"crit", bl_critical:"crit", add_critical_damage:"critdmg", bl_modify_damage_critical:"critdmg",
+  add_purify_chance:"purify", add_combustion_chance:"comb", add_feedback_chance:"rf",
+  reduce_damage_amount:"dr_pct", reduce_damage_bonus_present:"dr_pct", bl_modify_defence_all:"dr_pct", bl_dmg_reduction:"dr_pct", reduce_damage_bonus:"dr_flat",
+  attacker_damage_bonus:"dmg_pct", add_damage_bonus:"dmg_pct", bl_modify_damage_all:"dmg_pct", ss_damage_bonus:"dmg_pct",
+  dmgbonus_fix_num:"dmg_flat", damage_bonus_weapon_fix_num:"dmg_flat",
+  add_hp_amount:"hp_regen_flat", add_hp_amount_present:"hp_regen_pct", add_cp_amount:"cp_regen_flat", add_cp_amount_present:"cp_regen_pct",
+  sp_max_hp:"hp%", sp_max_cp:"cp%", sp_agility:"agi", sp_crit_chance:"crit", sp_dodge:"dodge", sp_accuracy:"acc", sp_crit_dmg:"critdmg",
+  sp_dr:"dr_pct", sp_hp_regen:"hp_regen_pct", sp_cc_resist:"cc_res", sp_debuff_resist:"debuff_res", sp_purify:"purify", sp_cp_cost:"cp_cost",
+  sp_item_heal:"item_heal", sp_jutsu_dmg:"jutsu_pct", sp_taijutsu_dmg:"dmg_taijutsu", sp_cp_high_dmg:"cp_high", sp_execute_dmg:"execute",
+  sp_opening_dmg:"opening", sp_low_hp_dmg:"low_hp_dmg", sp_low_hp_dr:"low_hp_dr", sp_mark_dmg:"mark", sp_crit_taken:"crit_taken",
+  sp_pet_dmg:"pet_dmg", sp_pet_dr:"pet_dr", sp_pet_hp:"pet_hp", sp_pack_dmg:"pack_dmg", sp_pack_dr:"pack_dr", sp_ally_power:"ally_power",
+  sp_banner:"banner", sp_rally:"rally", sp_crit_share:"crit_share", sp_fury:"fury",
+};
+const BM_DEF = () => ({lv:100, emblem:true, el:{fire:0,water:0,wind:0,earth:0,lightning:0}, weapon:"", back:"", accessory:"", body:"",
+  tal:["","",""], rank:10, sen:[], senLv:10, path:{}, pathFork:{}, pathEl:"fire", clan:{}, clanFork:{}, clanEl:"fire", pathOn:true, clanOn:true});
+let BM = null;
+function bmLoad() {
+  try { const h = location.hash.split("?s=")[1]; if (h) return Object.assign(BM_DEF(), JSON.parse(decodeURIComponent(escape(atob(h))))); } catch (e) {}
+  try { const s = localStorage.getItem("nhw-build"); if (s) return Object.assign(BM_DEF(), JSON.parse(s)); } catch (e) {}
+  return BM_DEF();
+}
+function bmSave() { try { localStorage.setItem("nhw-build", JSON.stringify(BM)); } catch (e) {} }
+const bmGear = (slot, id) => (D.gear[slot] || []).find(g => g[10] === id);
+const bmTalent = id => D.talents.find(t => t.id === id);
+const bmSenSkills = () => D.senjutsu.flatMap(s => s.skills.map(k => ({...k, school: s.name, emblem: s.emblem})));
+const bmPathMax = n => n.max || D.bm.pathMax[n.id] || 1;
+const bmPathKnown = () => Object.keys(D.bm.pathMax || {}).length > 0;
+
+function bmCompute() {
+  const S = {}, other = [];   // S[stat][source] = amount
+  const add = (k, src, v) => { if (!v) return; (S[k] = S[k] || {})[src] = (S[k][src] || 0) + v; };
+  const pct = {hp:{}, cp:{}, agi:{}};
+  const L = BM.lv, E = BM.el;
+  // base + elements
+  add("hp","Base",100 + (L-1)*40); add("cp","Base",100 + (L-1)*40); add("agi","Base",10 + (L-1));
+  add("crit","Base",5); add("critdmg","Base",150); add("dodge","Base",5);
+  add("hp","Elements",E.earth*30); add("cp","Elements",E.water*30); add("agi","Elements",E.wind);
+  add("dodge","Elements",E.wind*0.4); add("crit","Elements",E.lightning*0.4); add("critdmg","Elements",E.lightning*0.8);
+  add("purify","Elements",E.water*0.4); add("rf","Elements",E.earth*0.4); add("comb","Elements",E.fire*0.4); add("jutsu_pct","Elements",E.fire*0.4); for (const e of BM_EL) add("dmg_" + e, "Elements", E[e]*1);
+  // one effect -> stat or "other"
+  const eff = (fx, src, who, text) => {
+    let used = false;
+    for (const [k, a, ch, req] of fx) {
+      let m = BM_MAP[k];
+      if (k === "bl_modify_damage_bytype" && req) m = "dmg_" + String(req).split(":").pop();
+      if (k === "ss_critical_n_dodge_reduction" && ch >= 100) { add("crit", src, a); add("acc", src, a); used = true; continue; }
+      if (k === "bl_hp_bonus_relate_cp_percent") { pct.hpFromCp = (pct.hpFromCp || 0) + a; (pct.hpFromCpSrc = pct.hpFromCpSrc || {})[src] = (pct.hpFromCpSrc[src]||0) + a; used = true; continue; }
+      if (k === "sp_element_dmg") { add("dmg_" + (req || (src === "Path" ? BM.pathEl : BM.clanEl)), src, a); used = true; continue; }
+      if (!m || ch < 100 || !BM_STATS[m.replace("%","")] && !m.endsWith("%")) continue;
+      if (m.endsWith("%")) { const b = m.slice(0,-1); pct[b][src] = (pct[b][src] || 0) + a; } else add(m, src, a);
+      used = true;
+    }
+    const rest = fx.filter(([k, a, ch]) => !(BM_MAP[k] && ch >= 100) && !["bl_modify_damage_bytype","ss_critical_n_dodge_reduction","bl_hp_bonus_relate_cp_percent","sp_element_dmg"].includes(k));
+    if (rest.length && text) other.push([src, who, text]);
+    return used;
+  };
+  // gear
+  const eq = {};
+  for (const slot of ["weapon","back","accessory"]) {
+    const g = bmGear(slot, BM[slot]); if (!g) continue; eq[slot] = g;
+    if (slot === "weapon") add("wdmg", "Gear", (+g[2] || 0) + (g[17] ? g[17]*Math.max(0, L - (+g[1] || 1)) : 0));  // scaling weapons grow from their own level
+    if (g[18]) add("agi", "Gear", g[18]);
+    eff(g[16] || [], "Gear", g[0], g[5]);
+  }
+  // gear sets: bonus i needs i+2 pieces worn
+  const worn = [BM.weapon, BM.back, BM.accessory, BM.body].filter(Boolean);
+  for (const [id, name, mem, fx] of D.bm.sets) {
+    const n = worn.filter(w => mem.includes(w)).length;
+    if (n >= 2) eff(fx.slice(0, n-1), "Gear set", name + ` (${n} pieces)`, fx.slice(0, n-1).map(f => f[0].replace(/_/g," ") + " " + f[1]).join(", "));
+  }
+  // talents
+  BM.tal.forEach(id => { const t = bmTalent(id); if (!t) return;
+    t.skills.forEach(k => { if (!k.passive || !k.fx.length) return; const r = Math.min(BM.rank, k.fx.length) - 1;
+      eff(k.fx[r] || [], "Talents", `${t.name}: ${k.name} ${ROMAN_N[r+1]}`, k.levels[r]?.[4]); }); });
+  // senjutsu loadout passives
+  const sk = bmSenSkills();
+  BM.sen.forEach(id => { const k = sk.find(x => x.id === id); if (!k || k.active || !k.fx.length) return; const r = Math.min(BM.senLv, k.fx.length) - 1;
+    eff(k.fx[r] || [], "Senjutsu", `${k.school}: ${k.name} Lv ${r+1}`, k.levels[r]?.[3]); });
+  // clan library (combat halls)
+  if (BM.clanOn) for (const c of D.bm.clan) {
+    const [id, hall, tier, name, text, fork, max, fixed, per, chooseEl] = c;
+    if (!D.bm.halls.some(h => h.id === hall)) continue;
+    if (fork) { if ((BM.clanFork[fork] || D.bm.clan.find(x => x[5] === fork)[0]) !== id) continue;
+      eff(fixed.length ? fixed : per.map(([k, v]) => [k, v, 100, ""]), "Clan", name, text.replace("{v}", per[0]?.[1] ?? "")); continue; }
+    const lv = BM.clan[id] ?? max; if (!lv) continue;
+    eff(per.map(([k, v]) => [k, Math.round(v*lv*100)/100, 100, chooseEl ? BM.clanEl : ""]), "Clan", name, text.replace("{v}", Math.round((per[0]?.[1]||0)*lv*100)/100));
+  }
+  // shinobi path
+  const keys = bmKeystones();
+  if (BM.pathOn) for (const n of D.bm.path) {
+    if (n.type === "keystone") { if (!keys.counted.includes(n.id)) continue;
+      eff(n.effects.map(e => [e.kind, e.amount ?? e.perLevel, 100, ""]), "Path", n.name, n.text.replace("{v}", n.effects[0]?.amount ?? "")); continue; }
+    if (n.fork) { const pick = BM.pathFork[n.fork] || D.bm.path.find(x => x.fork === n.fork).id; if (pick !== n.id) continue;
+      eff(n.effects.map(e => [e.kind, e.amount ?? e.perLevel, 100, n.chooseElement ? BM.pathEl : ""]), "Path", n.name, n.text.replace("{v}", n.effects[0]?.amount ?? "")); continue; }
+    const lv = BM.path[n.id] ?? bmPathMax(n); if (!lv) continue;
+    eff(n.effects.map(e => [e.kind, e.perLevel != null ? Math.round(e.perLevel*lv*100)/100 : e.amount, 100, ""]), "Path", n.name, n.text.replace("{v}", Math.round((n.effects[0]?.perLevel||0)*lv*100)/100));
+  }
+  // % of pool for HP / CP / agility (pool = base + level + element part; agility pool also includes flat gear)
+  const sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
+  const pool = {hp: (S.hp?.Base||0) + (S.hp?.Elements||0), cp: (S.cp?.Base||0) + (S.cp?.Elements||0), agi: (S.agi?.Base||0) + (S.agi?.Elements||0) + (S.agi?.Gear||0)};
+  for (const b of ["cp","hp","agi"]) for (const [src, p] of Object.entries(pct[b])) if (typeof p === "number") add(b, src, Math.round(pool[b]*p/100));
+  if (pct.hpFromCp) for (const [src, p] of Object.entries(pct.hpFromCpSrc)) add("hp", src, Math.round(sum(S.cp)*p/100));
+  return {S, other, pct, eq, worn};
+}
+// Keystones (tier 4): one choice per path, "none" allowed. A fully maxed account in the game had 2 active, so 2 count.
+const BM_MAXKEY = 2;
+function bmKeystones() {
+  const picked = Object.entries(BM.pathFork).filter(([f, id]) => id && D.bm.path.some(n => n.id === id && n.type === "keystone")).map(([f, id]) => id);
+  return {picked, counted: picked.slice(0, BM_MAXKEY)};
+}
+const ROMAN_N = ["","I","II","III","IV","V","VI","VII","VIII","IX","X"];
+
+S.build = el => {
+  BM = BM || bmLoad();
+  const opt = (slot) => (D.gear[slot] || []).filter(g => SHOW_UN || !g[9]).slice().sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const gearPick = (slot, label) => {
+    const list = opt(slot), cur = bmGear(slot, BM[slot]);
+    return `<label class="bmf"><span>${label}</span><input list="bm-${slot}" data-gear="${slot}" placeholder="Type to search ${label.toLowerCase()}…" value="${cur ? esc(cur[0] + " · Lv " + cur[1] + " · " + cur[10]) : ""}">
+      <datalist id="bm-${slot}">${list.map(g => `<option value="${esc(g[0] + " · Lv " + g[1] + " · " + g[10])}">`).join("")}</datalist></label>
+      ${cur ? `<div class="bmsel">${icon(cur[12], 32)}<div><b>${esc(cur[0])}</b> <small class="meta">Lv ${cur[1]}${cur[2] ? " · " + cur[2] + " dmg" : ""}${cur[7] ? " · set: " + esc(cur[7]) : ""}</small><br><small>${esc(cur[5] || "")}</small></div></div>` : ""}`;
+  };
+  const talOpts = (kind, cur) => `<option value="">— none —</option>` + D.talents.filter(t => (kind === "Talent" ? t.kind === "Talent" : t.kind !== "Talent") && (SHOW_UN || !t.unrel))
+    .map(t => `<option value="${t.id}" ${t.id === cur ? "selected" : ""}>${esc(t.name)}${t.emblem ? " (Emblem)" : ""}${t.unrel ? " · New Horizon" : ""}</option>`).join("");
+  const senSk = bmSenSkills().filter(k => SHOW_UN || !k.unrel);
+  const elUsed = BM_EL.filter(e => BM.el[e] > 0).length, ptsUsed = BM_EL.reduce((a, e) => a + BM.el[e], 0);
+  // path & clan UI
+  const forkRadio = (kind, fork, nodes, curMap) => { const isKey = kind === "path" && nodes[0].type === "keystone";
+    const cur = isKey ? (curMap[fork] || "") : (curMap[fork] || nodes[0][kind === "path" ? "id" : 0]);
+    return `<div class="bmfork"><small class="meta">${isKey ? `Keystone (up to ${BM_MAXKEY} across all paths):` : "Choose one:"}</small>
+      ${isKey ? `<label><input type="radio" name="${kind}-${fork}" data-${kind}fork="${fork}" value="" ${!cur ? "checked" : ""}> None</label>` : ""} ${nodes.map(n => { const id = kind === "path" ? n.id : n[0], nm = kind === "path" ? n.name : n[3], tx = kind === "path" ? n.text.replace("{v}", n.effects[0]?.amount ?? "") : n[4];
+      return `<label title="${esc(tx)}"><input type="radio" name="${kind}-${fork}" data-${kind}fork="${fork}" value="${id}" ${id === cur ? "checked" : ""}> ${esc(nm)} <small class="meta">${esc(tx)}</small></label>`; }).join("")}</div>`; };
+  const pathUI = ["seal","iron","mist","pack"].map(br => { const ns = D.bm.path.filter(n => n.branch === br); const tiers = [...new Set(ns.map(n => n.tier))].sort();
+    return `<details class="bmbr"><summary><b>${({seal:"Path of the Seal",iron:"Path of Iron",mist:"Path of Mist",pack:"Path of the Pack"})[br]}</b></summary>${tiers.map(t => {
+      const minors = ns.filter(n => n.tier === t && !n.fork), forks = [...new Set(ns.filter(n => n.tier === t && n.fork).map(n => n.fork))];
+      return `<div class="bmtier"><small class="meta">Tier ${t}</small>${minors.map(n => { const mx = bmPathMax(n), lv = BM.path[n.id] ?? mx;
+        return `<label class="bmnode">${esc(n.name)} <input type="number" min="0" max="${mx}" value="${lv}" data-path="${n.id}"> / ${mx} <small class="meta">${esc(n.text.replace("{v}", Math.round((n.effects[0]?.perLevel||0)*lv*100)/100))}</small></label>`; }).join("")}
+        ${forks.map(f => forkRadio("path", f, ns.filter(n => n.fork === f), BM.pathFork)).join("")}</div>`; }).join("")}</details>`; }).join("");
+  const clanUI = D.bm.halls.map(h => { const cs = D.bm.clan.filter(c => c[1] === h.id); const tiers = [...new Set(cs.map(c => c[2]))].sort();
+    return `<details class="bmbr"><summary><b>${esc(h.name)}</b> <small class="meta">${esc(h.role)}</small></summary>${tiers.map(t => {
+      const minors = cs.filter(c => c[2] === t && !c[5]), forks = [...new Set(cs.filter(c => c[2] === t && c[5]).map(c => c[5]))];
+      return `<div class="bmtier"><small class="meta">Tier ${t}</small>${minors.map(c => { const lv = BM.clan[c[0]] ?? c[6];
+        return `<label class="bmnode">${esc(c[3])} <input type="number" min="0" max="${c[6]}" value="${lv}" data-clan="${c[0]}"> / ${c[6]} <small class="meta">${esc(c[4].replace("{v}", Math.round((c[8][0]?.[1]||0)*lv*100)/100))}</small></label>`; }).join("")}
+        ${forks.map(f => forkRadio("clan", f, cs.filter(c => c[5] === f), BM.clanFork)).join("")}</div>`; }).join("")}</details>`; }).join("");
+
+  el.innerHTML = `<h2>Build maker</h2><p class="lead">Try a build and see every stat it gives, with where each part comes from. Pick your level, element points, gear, Talents and Senjutsu. Clan research and the Shinobi Path start <b>maxed</b> (you can change any level or choice). Your build is saved in this browser; <b>Copy link</b> shares it.</p>
+  <div class="bmwrap"><div class="bmleft">
+   <div class="card"><h3>Ninja</h3><div class="bmrow"><label class="bmf"><span>Level</span><input type="number" min="1" max="100" value="${BM.lv}" data-k="lv"></label>
+     <label class="bmchk"><input type="checkbox" data-k="emblem" ${BM.emblem ? "checked" : ""}> Emblem (3 elements)</label></div>
+     <p class="meta">Element points: <b>${ptsUsed}</b> / ${BM.lv} used · elements used ${elUsed} / ${BM.emblem ? 3 : 2} · max 100 each</p>
+     <div class="bmels">${BM_EL.map(e => `<label class="bmf"><span>${e[0].toUpperCase()+e.slice(1)}</span><input type="number" min="0" max="100" value="${BM.el[e]}" data-el="${e}"></label>`).join("")}</div>
+     ${ptsUsed > BM.lv || elUsed > (BM.emblem ? 3 : 2) ? `<p class="bmwarn">⚠ ${ptsUsed > BM.lv ? "More points than your level allows. " : ""}${elUsed > (BM.emblem ? 3 : 2) ? "Too many elements for your Emblem setting." : ""}</p>` : ""}
+     <p><button class="bmbtn" data-act="reset">Reset build</button> <button class="bmbtn" data-act="share">Copy link</button> <span id="bmmsg" class="meta"></span></p></div>
+   <div class="card"><h3>Gear</h3>${gearPick("weapon","Weapon")}${gearPick("back","Back item")}${gearPick("accessory","Accessory")}${gearPick("body","Armor (for set bonus)")}</div>
+   <div class="card"><h3>Talents</h3><p class="meta">1 Talent (Jounin) + 2 Secret Talents (Special Jounin). Passive skills count at the rank you pick.</p>
+     <label class="bmf"><span>Talent</span><select data-tal="0">${talOpts("Talent", BM.tal[0])}</select></label>
+     <label class="bmf"><span>Secret 1</span><select data-tal="1">${talOpts("Secret", BM.tal[1])}</select></label>
+     <label class="bmf"><span>Secret 2</span><select data-tal="2">${talOpts("Secret", BM.tal[2])}</select></label>
+     <label class="bmf"><span>Skill rank</span><select data-k="rank">${[1,2,3,4,5,6,7,8,9,10].map(r => `<option ${r === BM.rank ? "selected" : ""} value="${r}">${ROMAN_N[r]}</option>`).join("")}</select></label>
+     ${BM.tal.filter(Boolean).map(id => { const t = bmTalent(id); return t ? `<div class="bmsel">${icon(t.ic,32)}<div><b>${esc(t.name)}</b><br><small class="meta">${t.skills.map(k => esc(k.name) + (k.passive ? " (passive)" : "")).join(" · ")}</small></div></div>` : ""; }).join("")}</div>
+   <div class="card"><h3>Senjutsu loadout</h3><p class="meta">Tick the Senjutsu skills in your loadout (passives give stats). ${BM.sen.length} picked.</p>
+     <label class="bmf"><span>Skill level</span><select data-k="senLv">${[1,2,3,4,5,6,7,8,9,10].map(r => `<option ${r === BM.senLv ? "selected" : ""}>${r}</option>`).join("")}</select></label>
+     <div class="bmsen">${D.senjutsu.filter(s => SHOW_UN || !s.unrel).map(s => `<details><summary>${esc(s.name)}${s.emblem ? " <small class='meta'>(Emblem)</small>" : ""} <small class="meta">${s.skills.filter(k => BM.sen.includes(k.id)).length} picked</small></summary>
+       ${s.skills.filter(k => SHOW_UN || !k.unrel).map(k => `<label class="bmchk">${icon(k.ic,24)}<input type="checkbox" data-sen="${k.id}" ${BM.sen.includes(k.id) ? "checked" : ""}> ${esc(k.name)} <small class="meta">${k.active ? "active" : "passive"}</small></label>`).join("")}</details>`).join("")}</div></div>
+   <div class="card"><h3>Clan research <label class="bmchk" style="float:right"><input type="checkbox" data-k="clanOn" ${BM.clanOn ? "checked" : ""}> count it</label></h3>
+     <p class="meta">The 5 battle halls of the Clan Library, maxed. Element for "chosen element" bonuses:
+     <select data-k="clanEl">${BM_EL.map(e => `<option ${e === BM.clanEl ? "selected" : ""}>${e}</option>`).join("")}</select></p>${clanUI}</div>
+   <div class="card"><h3>Shinobi Path <label class="bmchk" style="float:right"><input type="checkbox" data-k="pathOn" ${BM.pathOn ? "checked" : ""}> count it</label></h3>
+     <p class="meta">4 paths. Minor nodes at max level; one choice per fork. Affinity element:
+     <select data-k="pathEl">${BM_EL.map(e => `<option ${e === BM.pathEl ? "selected" : ""}>${e}</option>`).join("")}</select>
+     <br>Keystones picked: <b>${bmKeystones().picked.length}</b> / ${BM_MAXKEY}${bmKeystones().picked.length > BM_MAXKEY ? ' <span class="bmwarn">— only the first 2 count</span>' : ""}. A fully maxed account in the game has 2 keystones active.</p>${pathUI}</div>
+  </div><div class="bmright" id="bmout"></div></div>`;
+  bmRender();
+  // events
+  el.querySelectorAll("[data-k]").forEach(i => i.addEventListener("change", () => { const k = i.dataset.k;
+    BM[k] = i.type === "checkbox" ? i.checked : (["lv","rank","senLv"].includes(k) ? Math.max(1, Math.min(k === "lv" ? 100 : 10, +i.value || 1)) : i.value); bmSave(); S.build(el); }));
+  el.querySelectorAll("[data-el]").forEach(i => i.addEventListener("change", () => { BM.el[i.dataset.el] = Math.max(0, Math.min(100, +i.value || 0)); bmSave(); S.build(el); }));
+  el.querySelectorAll("[data-gear]").forEach(i => i.addEventListener("change", () => { const id = (i.value.split(" · ").pop() || "").trim();
+    BM[i.dataset.gear] = bmGear(i.dataset.gear, id) ? id : ""; bmSave(); S.build(el); }));
+  el.querySelectorAll("[data-tal]").forEach(i => i.addEventListener("change", () => { BM.tal[+i.dataset.tal] = i.value; bmSave(); S.build(el); }));
+  el.querySelectorAll("[data-sen]").forEach(i => i.addEventListener("change", () => { const id = i.dataset.sen;
+    BM.sen = i.checked ? [...new Set([...BM.sen, id])] : BM.sen.filter(x => x !== id); bmSave(); S.build(el); }));
+  el.querySelectorAll("[data-path]").forEach(i => i.addEventListener("change", () => { BM.path[i.dataset.path] = Math.max(0, Math.min(+i.max, +i.value || 0)); bmSave(); bmRender(); }));
+  el.querySelectorAll("[data-clan]").forEach(i => i.addEventListener("change", () => { BM.clan[i.dataset.clan] = Math.max(0, Math.min(+i.max, +i.value || 0)); bmSave(); bmRender(); }));
+  el.querySelectorAll("[data-pathfork]").forEach(i => i.addEventListener("change", () => { BM.pathFork[i.dataset.pathfork] = i.value; bmSave(); const y = scrollY; S.build(el); scrollTo(0, y); }));
+  el.querySelectorAll("[data-clanfork]").forEach(i => i.addEventListener("change", () => { BM.clanFork[i.dataset.clanfork] = i.value; bmSave(); bmRender(); }));
+  el.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.act === "reset") { BM = BM_DEF(); bmSave(); S.build(el); return; }
+    const url = location.href.split("#")[0] + "#build?s=" + btoa(unescape(encodeURIComponent(JSON.stringify(BM))));
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => $("#bmmsg").textContent = "Link copied.", () => { $("#bmmsg").textContent = url; });
+  }));
+};
+
+function bmRender() {
+  const {S: R, other} = bmCompute();
+  const tot = k => Object.values(R[k] || {}).reduce((a, b) => a + b, 0);
+  const f = (v, u) => (Math.round(v * 100) / 100).toLocaleString("en") + (u && u.startsWith("%") ? "%" : "");
+  const card = (k) => `<div class="bmstat"><small>${esc(BM_STATS[k][0])}</small><b>${f(tot(k), BM_STATS[k][1])}</b></div>`;
+  const groups = [...new Set(Object.values(BM_STATS).map(s => s[2]))];
+  const rowsOf = g => Object.keys(BM_STATS).filter(k => BM_STATS[k][2] === g && R[k]);
+  const breakdown = groups.map(g => { const ks = rowsOf(g); if (!ks.length) return "";
+    return `<tr class="bmgrp"><td colspan="${BM_SRC.length + 2}">${g}</td></tr>` + ks.map(k => `<tr><td class="name">${esc(BM_STATS[k][0])}${BM_STATS[k][1] && !BM_STATS[k][1].startsWith("%") ? ` <small class="meta">(${BM_STATS[k][1]})</small>` : BM_STATS[k][1] === "% max HP" || BM_STATS[k][1] === "% max CP" || BM_STATS[k][1] === "% less" ? ` <small class="meta">(${BM_STATS[k][1]})</small>` : ""}</td>${BM_SRC.map(s => `<td class="num">${R[k][s] ? f(R[k][s], BM_STATS[k][1]) : "<span class='meta'>·</span>"}</td>`).join("")}<td class="num"><b>${f(tot(k), BM_STATS[k][1])}</b></td></tr>`).join(""); }).join("");
+  const bySrc = {}; other.forEach(o => (bySrc[o[0]] = bySrc[o[0]] || []).push(o));
+  $("#bmout").innerHTML = `<div class="card"><h3>Stat review</h3>
+    <div class="bmstats">${["hp","cp","agi","wdmg","crit","critdmg","dodge","acc","purify","comb","dr_pct","dmg_pct"].map(card).join("")}</div>
+    <p class="meta" style="margin-top:8px">Totals before battle buffs and the enemy's stats. Chance-based and conditional effects are listed under "Other effects" and not added to the numbers.</p></div>
+   <div class="card"><h3>Every bonus and where it comes from</h3><div class="tw"><table class="bmtab"><thead><tr><th>Stat</th>${BM_SRC.map(s => `<th>${s}</th>`).join("")}<th>Total</th></tr></thead><tbody>${breakdown}</tbody></table></div>
+    <p class="meta">"Base" = level 1 start (100 HP, 100 CP, 10 agility) plus what each level adds (+40 HP, +40 CP, +1 agility), plus 5% crit, 150% crit damage and 5% dodge. % bonuses to HP and CP use the level + element part as their base, like the game does.</p></div>
+   <div class="card"><h3>Other effects (${other.length})</h3><p class="meta">Effects that trigger by chance, on hit, when hit, or under conditions — straight from the game text.</p>
+    ${BM_SRC.filter(s => bySrc[s]).map(s => `<h4 style="margin:10px 0 4px">${s}</h4><ul class="bmother">${bySrc[s].map(o => `<li><b>${esc(o[1])}</b> — ${esc(o[2] || "")}</li>`).join("")}</ul>`).join("") || "<p class='meta'>None yet — pick some gear or talents.</p>"}</div>
+   <div class="card" id="bmdmg"></div><div class="card" id="bmcmp"></div>`;
+  bmDamage(R); bmCompare();
+}
+
+/* ---------- Damage calculator. Jutsu damage in battle (game code): base + base×(points in the jutsu's element)%
+   + base×0.4%×Fire + 30% of base while Combustion is active; then ±20% random. Damage bonuses, extra flat damage,
+   critical damage and the enemy's reduction are applied on top (their exact order in the game may differ slightly). ---------- */
+let BMD = {kind:"weapon", jutsu:"", tal:"", sen:"", edr:0, eflat:0};
+function bmAttacks() {
+  const out = [["weapon", "Basic weapon attack", null]];
+  BM.tal.forEach(id => { const t = bmTalent(id); if (t) t.skills.forEach((k, i) => { if (!k.passive && k.levels.some(l => l[1] > 0)) out.push(["tal:" + id + ":" + i, `${t.name}: ${k.name}`, k]); }); });
+  bmSenSkills().forEach(k => { if (BM.sen.includes(k.id) && k.active && k.levels.some(l => l[1] > 0)) out.push(["sen:" + k.id, `Senjutsu: ${k.name}`, k]); });
+  return out;
+}
+function bmDamage(R) {
+  const box = $("#bmdmg"); if (!box) return;
+  const tot = (k, skipEl) => Object.entries(R[k] || {}).reduce((a, [s, v]) => a + (skipEl && s === "Elements" ? 0 : v), 0);
+  const atk = bmAttacks(), jlist = D.jutsu.filter(j => (SHOW_UN || !j[9]) && j[3] > 0);
+  let base = 0, el = "", type = "", label = "";
+  const j = BMD.kind === "jutsu" ? jlist.find(x => x[0] === BMD.jutsu) : null;
+  if (BMD.kind === "jutsu" && j) { base = +j[3]; const c = String(j[1]).toLowerCase(); type = c.startsWith("ninjutsu") ? "ninjutsu" : c.includes("taijutsu") ? "taijutsu" : c.includes("genjutsu") ? "genjutsu" : "";
+    el = BM_EL.find(e => c.includes(e)) || ""; label = j[0]; }
+  else if (BMD.kind.startsWith("tal:")) { const a = atk.find(x => x[0] === BMD.kind); if (a) { const r = Math.min(BM.rank, a[2].levels.length) - 1; base = +a[2].levels[r][1] || 0; el = (a[2].el || "").toLowerCase(); type = "talent"; label = a[1] + " " + ROMAN_N[r+1]; } }
+  else if (BMD.kind.startsWith("sen:")) { const a = atk.find(x => x[0] === BMD.kind); if (a) { const r = Math.min(BM.senLv, a[2].levels.length) - 1; base = +a[2].levels[r][1] || 0; el = (a[2].el || "").toLowerCase(); type = "senjutsu"; label = a[1] + " Lv " + (r+1); } }
+  else { base = tot("wdmg"); type = "weapon"; label = "Basic weapon attack"; }
+  const skill = type !== "weapon";
+  const elPts = BM_EL.includes(el) ? BM.el[el] : 0;
+  const raw = c => base + (skill ? Math.round(base*elPts/100) + Math.round(base*BM.el.fire*0.004) : 0) + (c ? Math.round(base*0.3) : 0);
+  const bonus = tot("dmg_pct") + (type === "ninjutsu" ? tot("jutsu_pct", true) : 0) + (el && BM_EL.includes(el) ? tot("dmg_" + el, true) : 0)
+    + (type === "taijutsu" ? tot("dmg_taijutsu") : 0) + (type === "genjutsu" ? tot("dmg_genjutsu") : 0);
+  const hit = c => raw(c) * (1 + bonus/100) + tot("dmg_flat");
+  const cm = tot("critdmg") / 100, enemy = v => Math.max(0, v * (1 - BMD.edr/100) - BMD.eflat);
+  const row = (name, v, note) => `<tr><td class="name">${name}</td><td class="num">${fmtN(enemy(v*0.8))}</td><td class="num"><b>${fmtN(enemy(v))}</b></td><td class="num">${fmtN(enemy(v*1.2))}</td><td class="meta">${note}</td></tr>`;
+  const crit = Math.min(100, tot("crit")), comb = Math.min(100, tot("comb"));
+  box.innerHTML = `<h3>Damage calculator</h3><p class="meta">Estimated damage of one hit with this build. Element points add 1% per point to jutsu of their element, each Fire point adds 0.4% to every skill, Combustion adds 30% of the base, and every hit varies ±20%.</p>
+    <div class="bmrow"><label class="bmf" style="flex:1"><span>Attack</span><select id="bmdk">${atk.map(a => `<option value="${a[0]}" ${a[0] === BMD.kind ? "selected" : ""}>${esc(a[1])}</option>`).join("")}<option value="jutsu" ${BMD.kind === "jutsu" ? "selected" : ""}>A jutsu…</option></select></label></div>
+    ${BMD.kind === "jutsu" ? `<label class="bmf"><span>Jutsu</span><input id="bmdj" list="bmdjl" value="${esc(BMD.jutsu)}" placeholder="Type a jutsu name…"><datalist id="bmdjl">${jlist.map(x => `<option value="${esc(x[0])}">${esc(x[1])} · ${x[3]} dmg</option>`).join("")}</datalist></label>` : ""}
+    <div class="bmrow"><label class="bmf"><span>Enemy damage reduction %</span><input id="bmde" type="number" min="0" max="100" value="${BMD.edr}" style="max-width:90px"></label>
+      <label class="bmf"><span>Enemy flat reduction</span><input id="bmdf" type="number" min="0" value="${BMD.eflat}" style="max-width:90px"></label></div>
+    ${base ? `<p><b>${esc(label)}</b> — base damage ${fmtN(base)}${el ? ` · ${el} (${elPts} points)` : ""}${bonus ? ` · damage bonuses +${Math.round(bonus*100)/100}%` : ""}${tot("dmg_flat") ? ` · +${fmtN(tot("dmg_flat"))} per hit` : ""}</p>
+    <div class="tw"><table class="bmtab"><thead><tr><th>Hit</th><th>Low</th><th>Average</th><th>High</th><th>Chance</th></tr></thead><tbody>
+      ${row("Normal", hit(false), "")}${row("Critical", hit(false)*cm, `${Math.round(crit*10)/10}% crit chance · ×${Math.round(cm*100)/100}`)}
+      ${skill ? row("With Combustion", hit(true), `${Math.round(comb*10)/10}% chance per attack (needs Fire points)`) + row("Critical + Combustion", hit(true)*cm, "") : ""}
+    </tbody></table></div>` : `<p class="meta">${BMD.kind === "jutsu" ? "Pick a jutsu that deals damage." : "This attack has no base damage (pick a weapon, or a damaging skill)."}</p>`}`;
+  $("#bmdk").onchange = e => { BMD.kind = e.target.value; bmDamage(R); };
+  if ($("#bmdj")) $("#bmdj").onchange = e => { BMD.jutsu = e.target.value; bmDamage(R); };
+  $("#bmde").onchange = e => { BMD.edr = Math.max(0, Math.min(100, +e.target.value || 0)); bmDamage(R); };
+  $("#bmdf").onchange = e => { BMD.eflat = Math.max(0, +e.target.value || 0); bmDamage(R); };
+}
+
+/* ---------- Compare two builds: save the current build as A or B and see both side by side. ---------- */
+const BM_CMP_STATS = ["hp","cp","agi","wdmg","dmg_flat","dmg_pct","jutsu_pct","crit","critdmg","acc","comb","dodge","dr_pct","dr_flat","purify","rf","cc_res","debuff_res","hp_regen_pct","cp_cost"];
+function bmCompare() {
+  const box = $("#bmcmp"); if (!box) return;
+  const get = k => { try { return JSON.parse(localStorage.getItem("nhw-build-" + k) || "null"); } catch (e) { return null; } };
+  const totals = st => { const keep = BM; BM = Object.assign(BM_DEF(), st); const r = bmCompute().S; BM = keep;
+    const o = {}; for (const k of BM_CMP_STATS) o[k] = Object.values(r[k] || {}).reduce((a, b) => a + b, 0); return o; };
+  const A = get("A"), B = get("B"), name = st => st ? [bmGear("weapon", st.weapon)?.[0], bmTalent(st.tal?.[0])?.name].filter(Boolean).join(" · ") || "saved build" : "";
+  const f = v => (Math.round(v*100)/100).toLocaleString("en");
+  let table = "";
+  if (A && B) { const ta = totals(A), tb = totals(B);
+    table = `<div class="tw"><table class="bmtab"><thead><tr><th>Stat</th><th>A</th><th>B</th><th>B − A</th></tr></thead><tbody>${BM_CMP_STATS.filter(k => ta[k] || tb[k]).map(k => { const d = tb[k] - ta[k];
+      return `<tr><td class="name">${esc(BM_STATS[k][0])}</td><td class="num">${f(ta[k])}</td><td class="num">${f(tb[k])}</td><td class="num" style="color:${d > 0 ? "var(--good)" : d < 0 ? "var(--red)" : "inherit"}">${d > 0 ? "+" : ""}${f(d)}</td></tr>`; }).join("")}</tbody></table></div>`; }
+  box.innerHTML = `<h3>Compare two builds</h3><p class="meta">Save the build above as A, change it, save it as B, and see the difference. Green = B is higher.</p>
+    <p><button class="bmbtn" data-cmp="A">Save as A</button> <button class="bmbtn" data-cmp="B">Save as B</button>
+    ${A ? `<button class="bmbtn" data-load="A">Load A</button>` : ""} ${B ? `<button class="bmbtn" data-load="B">Load B</button>` : ""}</p>
+    <p class="meta">A: ${A ? esc(name(A)) : "not saved"} · B: ${B ? esc(name(B)) : "not saved"}</p>${table}`;
+  box.querySelectorAll("[data-cmp]").forEach(b => b.onclick = () => { localStorage.setItem("nhw-build-" + b.dataset.cmp, JSON.stringify(BM)); bmCompare(); });
+  box.querySelectorAll("[data-load]").forEach(b => b.onclick = () => { BM = Object.assign(BM_DEF(), get(b.dataset.load)); bmSave(); S.build($("#main")); });
+}
+
+/* ---------- Progression pages: Shinobi Path and Clan Library (every node / scroll, bonus at max, cost to max),
+   plus cost-to-max cards for Senjutsu. Data: path_state and clan_library_state replies from the game server. ---------- */
+const PATH_NAMES = {seal:"Path of the Seal", iron:"Path of Iron", mist:"Path of Mist", pack:"Path of the Pack"};
+const PATH_ROLE = {seal:"Ninjutsu: jutsu damage, crits, CP", iron:"Survival: HP, damage reduction, resists", mist:"Tempo: dodge, agility, debuffs", pack:"Pets and allies"};
+const PATH_RANK = ["Chunin", "Jounin", "Special Jounin", "Tutor"];  // tier 1..4 open at these ranks
+const fmtN = v => Math.round(v).toLocaleString("en");
+function pathCost(n, toLv) {
+  const rows = D.bm.pathCosts.filter(c => c.cost_key === n.cost && c.level <= toLv);
+  return rows.reduce((a, c) => ({gold: a.gold + c.gold, shard: a.shard + c.shard, crystal: a.crystal + c.crystal, core: a.core + c.core}), {gold:0, shard:0, crystal:0, core:0});
+}
+const addC = (a, b) => ({gold: a.gold + b.gold, shard: a.shard + b.shard, crystal: a.crystal + b.crystal, core: a.core + b.core});
+const ZC = () => ({gold:0, shard:0, crystal:0, core:0});
+const costTxt = c => [c.gold && fmtN(c.gold) + " gold", c.shard && fmtN(c.shard) + " Star Shards", c.crystal && fmtN(c.crystal) + " Star Crystals", c.core && fmtN(c.core) + " Star Cores"].filter(Boolean).join(" · ") || "—";
+const nodeVal = (n, lv) => n.effects[0]?.perLevel != null ? Math.round(n.effects[0].perLevel * lv * 100) / 100 : (n.effects[0]?.amount ?? "");
+
+S.path = el => {
+  const P = D.bm.path;
+  let grand = ZC();
+  const branch = br => {
+    const ns = P.filter(n => n.branch === br), tiers = [...new Set(ns.map(n => n.tier))].sort();
+    let full = ZC();  // all minors + cheapest pick of each fork
+    const rows = tiers.map(t => {
+      const tn = ns.filter(n => n.tier === t);
+      const minors = tn.filter(n => !n.fork), forks = [...new Set(tn.filter(n => n.fork).map(n => n.fork))];
+      minors.forEach(n => full = addC(full, pathCost(n, n.max || 1)));
+      forks.forEach(f => full = addC(full, pathCost(tn.find(n => n.fork === f), 1)));
+      return `<tr class="bmgrp"><td colspan="5">Tier ${t} · opens at ${PATH_RANK[t-1] || "?"} rank</td></tr>` + tn.map(n => {
+        const mx = n.max || 1, c = pathCost(n, mx);
+        return `<tr><td class="name">${esc(n.name)}${n.fork ? ` <span class="pill">${n.type === "keystone" ? "keystone" : "choose 1"}</span>` : ""}</td><td>${esc(n.type)}</td><td class="num">${mx}</td>
+          <td>${esc(n.text.replace("{v}", nodeVal(n, mx)))}${n.chooseElement ? " <small class='meta'>(you pick the element)</small>" : ""}</td><td>${costTxt(c)}</td></tr>`; }).join("");
+    }).join("");
+    return {html: `<div class="card"><h3>${PATH_NAMES[br]} <small class="meta">${PATH_ROLE[br]}</small></h3>
+      <p class="meta">To max this path (all minor nodes + one pick per fork, keystone included): <b>${costTxt(full)}</b></p>
+      <div class="tw"><table class="bmtab"><thead><tr><th>Node</th><th>Type</th><th>Max lv</th><th>Bonus at max</th><th>Cost to max</th></tr></thead><tbody>${rows}</tbody></table></div></div>`, full};
+  };
+  const parts = ["seal","iron","mist","pack"].map(branch);
+  const keyCost = pathCost(P.find(n => n.type === "keystone"), 1);
+  parts.forEach(p => grand = addC(grand, p.full));
+  // only 2 keystones can be active: remove 2 keystone costs from "all 4 paths"
+  const twoKeys = {gold: grand.gold - 2*keyCost.gold, shard: grand.shard - 2*keyCost.shard, crystal: grand.crystal - 2*keyCost.crystal, core: grand.core - 2*keyCost.core};
+  el.innerHTML = `<h2>Shinobi Path</h2><p class="lead">The Shinobi Path is a talent tree with 4 paths. Each path has 4 tiers: minor nodes level up to 5, and at some tiers you <b>choose one</b> of two or three nodes (a fork). Tier 4 holds the <b>keystones</b>. Tiers open as your rank goes up (Chunin → Tutor). Upgrades cost gold plus Star Shards, Star Crystals and Star Cores (from path chests, missions and packs). Path bonuses work together with your clan's Clan Library research.</p>
+   <div class="grid2"><div class="card"><h3>Cost to max everything</h3><p>All 4 paths, every minor node at 5, one pick per fork, <b>2 keystones</b> (a maxed account has 2 active):</p><p><b>${costTxt(twoKeys)}</b></p>
+     <p class="meta">With a keystone in all 4 paths it would be ${costTxt(grand)}.</p></div>
+    <div class="card"><h3>Cost of one level</h3><div class="tw"><table class="bmtab"><thead><tr><th>Node kind</th><th>Lv 1</th><th>Lv 5</th></tr></thead><tbody>
+     ${[...new Set(D.bm.pathCosts.map(c => c.cost_key))].map(k => { const r = D.bm.pathCosts.filter(c => c.cost_key === k); const one = c => c ? costTxt(c) : "—";
+       return `<tr><td class="name">${esc(k.replace(/^t(\d)/, "Tier $1 ").replace("minor"," minor").replace("notable"," fork pick").replace("major"," fork pick").replace("keystone"," keystone"))}</td><td>${one(r.find(c => c.level === 1))}</td><td>${one(r.find(c => c.level === 5))}</td></tr>`; }).join("")}
+     </tbody></table></div></div></div>
+   ${parts.map(p => p.html).join("")}`;
+};
+
+S.clan = el => {
+  const C = D.bm.clan, T = D.bm.clanTiers;
+  const tierOf = t => T.find(x => x.tier === t) || {price:{gold:0, rp:0}, study_hours:0, opens_at:0};
+  let grandCombat = {gold:0, rp:0, h:0}, grandAll = {gold:0, rp:0, h:0};
+  const hall = h => {
+    const cs = C.filter(c => c[1] === h.id), tiers = [...new Set(cs.map(c => c[2]))].sort();
+    let tot = {gold:0, rp:0, h:0};
+    const rows = tiers.map(t => { const tr = tierOf(t), tc = cs.filter(c => c[2] === t);
+      const forks = [...new Set(tc.filter(c => c[5]).map(c => c[5]))];
+      tc.filter(c => !c[5]).forEach(c => { tot.gold += tr.price.gold * c[6]; tot.rp += tr.price.rp * c[6]; tot.h += tr.study_hours * c[6]; });
+      forks.forEach(() => { tot.gold += tr.price.gold; tot.rp += tr.price.rp; tot.h += tr.study_hours; });
+      return `<tr class="bmgrp"><td colspan="5">Tier ${t} · needs Library level ${tr.opens_at} · each level costs ${fmtN(tr.price.gold)} gold + ${fmtN(tr.price.rp)} RP · ${tr.study_hours} h study</td></tr>` +
+        tc.map(c => { const v = c[8][0] ? Math.round(c[8][0][1] * c[6] * 100) / 100 : "";
+          return `<tr><td class="name">${esc(c[3])}${c[5] ? ' <span class="pill">choose 1</span>' : ""}</td><td class="num">${c[6]}</td><td>${esc(c[4].replace("{v}", v))}</td>
+            <td class="num">${fmtN(tr.price.gold * c[6])}</td><td class="num">${fmtN(tr.price.rp * c[6])}</td></tr>`; }).join(""); }).join("");
+    grandAll = {gold: grandAll.gold + tot.gold, rp: grandAll.rp + tot.rp, h: grandAll.h + tot.h};
+    if (h.combat) grandCombat = {gold: grandCombat.gold + tot.gold, rp: grandCombat.rp + tot.rp, h: grandCombat.h + tot.h};
+    return `<div class="card"><h3>${esc(h.name)} <small class="meta">${esc(h.role)}${h.combat ? " · battle bonuses" : ""}</small></h3>
+      <p class="meta">To max this hall: <b>${fmtN(tot.gold)} gold · ${fmtN(tot.rp)} Research Points · ${fmtN(tot.h)} h of study</b> (before study-time research)</p>
+      <div class="tw"><table class="bmtab"><thead><tr><th>Scroll</th><th>Max lv</th><th>Bonus at max</th><th>Gold</th><th>RP</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  };
+  const halls = D.bm.hallsAll.slice().sort((a, b) => a.sort - b.sort).map(hall).join("");
+  const B = D.bm.buildings || [];
+  el.innerHTML = `<h2>Clan Library & buildings</h2><p class="lead">The clan's Clan Library researches scrolls in 10 halls. Every member gets the bonuses. Research costs clan gold and Research Points (RP, earned from clan missions) and takes study time at a desk. Higher tiers open as the Library levels up. The 5 battle halls (Iron, Blade, Mist, Beast, Comrades) give stats in fights; the others boost rewards, PvP and clan war. In battle these bonuses add up with your Shinobi Path.</p>
+   <div class="grid2"><div class="card"><h3>Cost to max the 5 battle halls</h3><p><b>${fmtN(grandCombat.gold)} gold · ${fmtN(grandCombat.rp)} RP · ${fmtN(grandCombat.h)} h of study</b></p></div>
+    <div class="card"><h3>Cost to max all 10 halls</h3><p><b>${fmtN(grandAll.gold)} gold · ${fmtN(grandAll.rp)} RP · ${fmtN(grandAll.h)} h of study</b></p><p class="meta">One pick per fork. Study time is shorter with the Archive's "Swift Scribes" research and more desks.</p></div></div>
+   ${B.length ? `<div class="card"><h3>Clan buildings</h3><p class="meta">Built with clan gold. Clan HP, CP and damage bonuses apply in clan content (they are not sent in PvP).</p><div class="tw"><table class="bmtab"><thead><tr><th>Building</th><th>Bonus</th><th>Per level</th><th>Max lv</th><th>Gold per level</th><th>Total gold</th></tr></thead><tbody>
+     ${B.map(b => `<tr><td class="name">${esc(b.name)}</td><td>${esc(b.bonus_type.replace(/_/g, " ").replace("clan ", "clan "))}</td><td class="num">${b.bonus_per_level}</td><td class="num">${b.max_level}</td><td>${b.gold_costs.map(fmtN).join(" → ")}</td><td class="num">${fmtN(b.gold_costs.reduce((a, c) => a + c, 0))}</td></tr>`).join("")}
+     </tbody></table></div></div>` : ""}
+   ${halls}`;
+};
+
+// Senjutsu: Senjutsu Spirit (SS) needed per skill and per school
+const _senjutsuPage = S.senjutsu;
+S.senjutsu = el => {
+  _senjutsuPage(el);
+  const per = D.bm.senCost.slice().sort((a, b) => a[0] - b[0]), perSkill = per.reduce((a, r) => a + r[1], 0);
+  const card = document.createElement("div"); card.className = "card"; card.style.margin = "0 0 14px";
+  card.innerHTML = `<h3>Cost to max</h3><p>Every Senjutsu skill goes from level 1 to 10 with <b>Senjutsu Spirit (SS)</b>: ${per.map(r => `Lv ${r[0]} ${fmtN(r[1])}`).join(" · ")} = <b>${fmtN(perSkill)} SS per skill</b>.</p>
+    <div class="tw"><table class="bmtab"><thead><tr><th>School</th><th>Unlock</th><th>Skills</th><th>SS to max all skills</th></tr></thead><tbody>
+    ${D.senjutsu.filter(s => SHOW_UN || !s.unrel).map(s => `<tr><td class="name">${esc(s.name)}${s.emblem ? ' <span class="pill emb">Emblem</span>' : ""}</td><td>${esc(s.cost || "free")}</td><td class="num">${s.skills.length}</td><td class="num">${fmtN(s.skills.length * perSkill)}</td></tr>`).join("")}
+    </tbody></table></div><p class="meta">Talent skills are upgraded with Talent Points (TP); their prices come from the game server and are not in the game files.</p>`;
+  const lead = el.querySelector(".lead"); (lead ? lead.after(card) : el.prepend(card));
+};
+
+/* ---------- router ---------- */
+function nav() {
+  const c = COUNTS();
+  $("#nav").innerHTML = GROUPS.map(([g, items]) => `<div class="grp">${g}</div>` + items.map(([id, t]) => `<a href="#${id}" data-id="${id}">${t}${c[id]!=null?`<span>${c[id]}</span>`:""}</a>`).join("")).join("") + `<div class="madeby">Made By <b>Zabuza Momochi</b></div>`;
+}
+function route() {
+  const id = (location.hash.slice(1).split("?")[0] || "overview");
+  const fn = S[id] || S.overview;
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.id === id));
+  fn($("#main"));
+  window.scrollTo(0, 0);
+  if (pendingQ) {
+    const q = pendingQ.toLowerCase(); pendingQ = "";
+    // 1) an explanation card / talent / skill heading with that name: open it, scroll to it, flash it
+    const cand = [...document.querySelectorAll("#main .card h3, #main summary, #main h3")];
+    const el = cand.find(x => (x.childNodes[0]?.textContent || x.textContent).trim().toLowerCase() === q) || cand.find(x => x.textContent.toLowerCase().includes(q));
+    if (el) {
+      let d = el.closest("details"); while (d) { d.open = true; d = d.parentElement.closest("details"); }
+      const box = el.closest(".card, details") || el; box.scrollIntoView({block: "center"});
+      box.classList.add("flash"); setTimeout(() => box.classList.remove("flash"), 2500);
+    } else {
+      // 2) otherwise filter the page's table to it
+      const inp = $("#main .bar input"); if (inp) { inp.value = q; inp.dispatchEvent(new Event("input")); inp.scrollIntoView({block: "start"}); }
+    }
+  }
+}
+async function boot() {
+  if (!D) { try { D = await (await fetch("wiki-data.json")).json(); } catch (e) { $("#main").innerHTML = "<p>Could not load wiki-data.json.</p>"; return; } }
+  $("#ver").textContent = `game data v${D.meta.version} · ${D.meta.published.slice(0,10)}`;
+  $("#unrel").checked = SHOW_UN;
+  $("#unrel").addEventListener("change", e => { SHOW_UN = e.target.checked; try { localStorage.setItem("nhw-all", SHOW_UN ? "1" : "0"); } catch (x) {} nav(); route(); });
+  let t; $("#q").addEventListener("input", e => { clearTimeout(t); const v = e.target.value.trim(); t = setTimeout(() => v.length >= 2 ? globalSearch(v) : route(), 200); });
+  window.addEventListener("hashchange", route);
+  nav(); route();
+}
+boot();
+</script>
