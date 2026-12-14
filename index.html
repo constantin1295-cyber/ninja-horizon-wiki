@@ -552,7 +552,10 @@ function bmCompute() {
     let used = false;
     for (const [k, a, ch, req] of fx) {
       let m = BM_MAP[k];
-      if (k === "bl_modify_damage_bytype" && req) m = "dmg_" + String(req).split(":").pop();
+      if (k === "bl_modify_damage_bytype" && req) {  // may name several types: "steam:earth,fire,lightning"
+        const types = String(req).split(":").pop().split(",").map(x => x.trim()).filter(x => BM_STATS["dmg_" + x]);
+        if (ch >= 100 && types.length) { types.forEach(t => add("dmg_" + t, src, a)); used = true; continue; }
+      }
       if (k === "ss_critical_n_dodge_reduction" && ch >= 100) { add("crit", src, a); add("acc", src, a); used = true; continue; }
       if (k === "bl_hp_bonus_relate_cp_percent") { pct.hpFromCp = (pct.hpFromCp || 0) + a; (pct.hpFromCpSrc = pct.hpFromCpSrc || {})[src] = (pct.hpFromCpSrc[src]||0) + a; used = true; continue; }
       if (k === "sp_element_dmg") { add("dmg_" + (req || (src === "Path" ? BM.pathEl : BM.clanEl)), src, a); used = true; continue; }
